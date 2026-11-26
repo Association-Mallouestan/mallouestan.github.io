@@ -1,11 +1,11 @@
----
+<!-- ---
 title: Chantier participatif fente du bois de chauffage
 event_date: 12/17/2026 10:00
 end_date: 12/19/2026 16:00
 description: Après les premières gelées vient le temps de se réchauffer en maniant le merlin.
 location: mallouestan
 image: '/images/events/izzy-balade-brume.jpg'
----
+--- -->
 
 ## Présentation
 
