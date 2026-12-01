@@ -1,0 +1,43 @@
+[component]
+structures = [ "content_blocks" ]
+label = "Folder Explorer"
+description = "A navigable card grid for folders and linked pages"
+icon = "wysiwyg"
+tags = ["Navigation", "Content"]
+
+[props]
+title = "Explorer le Mallouestan"
+description_html = ""
+root_label = "Accueil"
+
+[[props.tree]]
+title = "Présentation"
+photo = "/images/presentation.jpg"
+
+[[props.tree.children]]
+title = "Visite"
+photo = "/images/VISITE.jpg"
+url = "/t/visite"
+
+[[props.tree]]
+title = "Activités"
+photo = "/images/activities/group-gardening.jpg"
+
+[[props.tree.children]]
+title = "Événements"
+photo = "/images/Confg1.jpg"
+url = "/evenements/"
+
+[[props.tree.children]]
+title = "Ressources"
+photo = "/images/carnet1.jpg"
+url = "/ressources/"
+
+[[props.tree]]
+title = "Approfondir"
+photo = "/images/alternatives.jpg"
+
+[[props.tree.children]]
+title = "Fondamentaux"
+photo = "/images/groupe.jpg"
+url = "/t/fondamentaux"

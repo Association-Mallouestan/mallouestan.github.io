@@ -1,0 +1,174 @@
+.c-folder-explorer {
+  --fe-accent: #6D9F71;
+
+  .folder-explorer {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+  }
+
+  .folder-explorer__toolbar {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    background: #fcfcfd;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .folder-explorer__toolbar-left,
+  .folder-explorer__breadcrumbs,
+  .folder-explorer__crumb-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .folder-explorer__toolbar-left { gap: 0.5rem; min-width: 0; margin: 5px 0 5px 0}
+  .folder-explorer__breadcrumbs { gap: 0.25rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  .folder-explorer__crumb-item { gap: 0.25rem; min-width: 0; }
+  .folder-explorer__crumb-separator { color: #cbd5e1; }
+
+  .folder-explorer__back,
+  .folder-explorer__crumb {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+  }
+
+  .folder-explorer__back {
+    width: 28px;
+    height: 28px;
+    display: inline-grid;
+    place-items: center;
+    border-color: rgba(15, 23, 42, 0.08);
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .folder-explorer__back:disabled { opacity: 0.35; cursor: not-allowed; }
+  .folder-explorer__crumb { padding: 0.25rem 0.5rem; border-radius: 999px; }
+  .folder-explorer__crumb:hover { background: #f1f5f9; color: #0f172a; }
+
+  .folder-explorer__crumb-current {
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(79, 70, 229, 0.08);
+    color: var(--fe-accent);
+    font-weight: 600;
+  }
+
+  .folder-explorer__count {
+    flex-shrink: 0;
+    color: #64748b;
+    background: #f1f5f9;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 999px;
+    padding: 0.18rem 0.55rem;
+    font-size: 0.75rem;
+  }
+
+  .folder-explorer__viewport { padding: 0.875rem; }
+  .folder-explorer__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .folder-explorer__card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 12px;
+    background: #fff;
+    color: #0f172a;
+    text-align: left;
+    text-decoration: none;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .folder-explorer__card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(79, 70, 229, 0.38);
+    box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.12);
+  }
+
+  .folder-explorer__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #f1f5f9;
+    overflow: hidden;
+  }
+
+  .folder-explorer__image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .folder-explorer__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.28), transparent 52%);
+  }
+
+  .folder-explorer__badge {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    padding: 0.16rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #0f172a;
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .folder-explorer__card--folder .folder-explorer__badge {
+    background: rgba(15, 23, 42, 0.68);
+    color: #fff;
+  }
+
+  .folder-explorer__body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 0.7rem;
+  }
+
+  .folder-explorer__title {
+    font-weight: 600;
+  }
+
+  .folder-explorer__grid--forward { animation: folder-forward 0.22s ease-out; }
+  .folder-explorer__grid--back { animation: folder-back 0.22s ease-out; }
+
+  @keyframes folder-forward {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes folder-back {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .folder-explorer__grid--forward,
+    .folder-explorer__grid--back { animation: none; }
+  }
+}
