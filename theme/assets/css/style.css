@@ -1468,11 +1468,38 @@ body.menu-open {
   box-shadow: 0 1px 0 rgba(29, 41, 34, 0.02);
 }
 
+.contact-ontology-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.contact-ontology-badge {
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+.contact-ontology-badge.is-ready {
+  border-color: var(--accent-deep);
+  background-color: var(--accent);
+  color: var(--ink);
+}
+
+.contact-ontology-toast {
+  transition: opacity 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact-ontology-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.contact-ontology-toast.is-hidden {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+}
+
 .contact-input {
   font-family: var(--sans);
   appearance: none;
 }
-.contact-input:hover:not(:focus) {
+.contact-input:hover:not(:focus):not(.is-invalid) {
   border-color: #c5c8bc;
 }
 .contact-input:focus-visible {
@@ -1480,6 +1507,14 @@ body.menu-open {
   background-color: var(--surface);
   box-shadow: 0 0 0 3px rgba(215, 237, 117, 0.55);
   outline: none;
+}
+.contact-input.is-invalid {
+  border-color: #8e3b63;
+  background-color: #fbf7f8;
+}
+.contact-input.is-invalid:focus-visible {
+  border-color: #8e3b63;
+  box-shadow: 0 0 0 3px rgba(142, 59, 99, 0.18);
 }
 .contact-input:-webkit-autofill, .contact-input:-webkit-autofill:hover, .contact-input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--ink);
@@ -1491,8 +1526,12 @@ body.menu-open {
   min-height: 168px;
 }
 
-.contact-submit:hover span[aria-hidden=true] {
+.contact-submit:hover:not(:disabled) span[aria-hidden=true] {
   transform: translateX(3px);
+}
+.contact-submit:disabled {
+  cursor: wait;
+  opacity: 0.78;
 }
 .contact-submit:focus-visible {
   outline: 2px solid #53663e;
@@ -1500,10 +1539,39 @@ body.menu-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .contact-ontology-badge,
+  .contact-ontology-toast,
   .contact-input,
   .contact-submit,
   .contact-submit span[aria-hidden=true] {
     transition: none;
+  }
+}
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 1.05fr);
+  align-items: stretch;
+  gap: 32px;
+}
+
+.contact-ontology-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.contact-ontology-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 280px;
+}
+
+@media (max-width: 920px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .contact-ontology-canvas-wrap {
+    min-height: 250px;
   }
 }
 .featured-story {

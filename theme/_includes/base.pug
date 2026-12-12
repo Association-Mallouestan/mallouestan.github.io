@@ -98,12 +98,15 @@ html(lang="fr")
 
     //- Données structurées JSON-LD pour Google
     script(type="application/ld+json")!= JSON.stringify(jsonLd)
-    script(src="https://cdn.tailwindcss.com")
+    //- script(src="https://cdn.tailwindcss.com")
 
     //- Performances & Polices
     link(rel="preconnect" href="https://fonts.googleapis.com")
     link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
     link(href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400..800&display=swap" rel="stylesheet")
+    
+    
+    link(href!= helpers.withBase("/assets/theme/css/tailwind.css", site.basePath) rel="stylesheet")
     link(href!= helpers.withBase("/assets/theme/css/style.css", site.basePath) rel="stylesheet")
 
     //- Favicons & Couleur de thème 

@@ -1,20 +1,27 @@
 -
-  const fid = form_id || (typeof form_id !== "undefined" ? form_id : "contact");
-  const eyebrowText = eyebrow ?? (typeof eyebrow !== "undefined" ? eyebrow : "Contact");
-  const title = form_title ?? (typeof form_title !== "undefined" ? form_title : "");
-  const description = form_description ?? (typeof form_description !== "undefined" ? form_description : "");
-  const actionUrl = form_success_page ?? (typeof form_success_page !== "undefined" ? form_success_page : "");
-  const buttonText = form_button_text ?? (typeof form_button_text !== "undefined" ? form_button_text : "Envoyer le message");
-  const rawAction = typeof helpers !== "undefined" && helpers.withBase && typeof site !== "undefined" && actionUrl.startsWith("/")
-    ? helpers.withBase(actionUrl, site.basePath)
-    : actionUrl;
+  const fid = typeof form_id !== "undefined" && form_id ? form_id : "contact";
+  const eyebrowText = typeof eyebrow !== "undefined" ? eyebrow : "Contact";
+  const title = typeof form_title !== "undefined" ? form_title : "";
+  const description = typeof form_description !== "undefined" ? form_description : "";
+  const actionUrl = typeof form_success_page !== "undefined" ? form_success_page : "";
+  const buttonText = typeof form_button_text !== "undefined" && form_button_text ? form_button_text : "Envoyer le message";
 
-section.contact-section.my-9(id=fid class="mb-[72px] max-[700px]:mb-12")
+  const resolveUrl = (url) =>
+    typeof helpers !== "undefined" && helpers.withBase && typeof site !== "undefined" && url.startsWith("/")
+      ? helpers.withBase(url, site.basePath)
+      : url;
+
+  const rawAction = resolveUrl(actionUrl);
+section.contact-section.my-9(
+  id=fid
+  data-contact-ontology
+  class="mb-[72px] max-[700px]:mb-12"
+)
   .contact-card(
     class="rounded-[10px] border border-[var(--line)] bg-[var(--surface)] p-[clamp(24px,5vw,48px)]"
   )
     if eyebrowText || title || description
-      header.contact-head(class="mb-8 max-w-[580px]")
+      header.contact-head(class="mb-8 max-w-[620px]")
         if eyebrowText
           p.eyebrow(class="!mb-3")= eyebrowText
         if title
@@ -26,51 +33,136 @@ section.contact-section.my-9(id=fid class="mb-[72px] max-[700px]:mb-12")
             class="mt-4 mb-0 text-[16px] leading-[1.65] text-[var(--muted)]"
           )= description
 
-    form.contact-form(
-      action=rawAction
-      method="POST"
-      class="grid gap-5"
+    //- Grille 2 colonnes : Formulaire à gauche, Graphe à droite (et en dessous sur mobile)
+    .contact-layout(
+      class="grid grid-cols-1 items-stretch gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(360px,1.05fr)] lg:gap-8"
     )
-      .grid.gap-5(class="sm:grid-cols-2")
-        .contact-field
-          label.sr-only(for=`${id}-name`) Votre nom
-          input.contact-input(
-            id=`${id}-name`
-            type="text"
-            name="name"
-            autocomplete="name"
-            placeholder="Votre nom..."
-            required
-            class="w-full rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
+      //- Colonne 1 (haut sur mobile, gauche sur desktop) : Formulaire
+      form.contact-form(
+        action=rawAction
+        method="POST"
+        novalidate
+        class="flex flex-col justify-between gap-5"
+      )
+        .grid.gap-5
+          .grid.gap-5(class="sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2")
+            .contact-field
+              label.sr-only(for=`${fid}-name`) Votre nom
+              input.contact-input(
+                id=`${fid}-name`
+                type="text"
+                name="name"
+                autocomplete="name"
+                placeholder="Votre nom..."
+                required
+                aria-describedby=`${fid}-name-error`
+                class="w-full rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
+              )
+              p.contact-field-error(
+                id=`${fid}-name-error`
+                data-field-error="name"
+                hidden
+                role="alert"
+                class="mt-1.5 mb-0 text-[12px] font-medium text-[#8e3b63]"
+              )
+
+            .contact-field
+              label.sr-only(for=`${fid}-email`) Votre email
+              input.contact-input(
+                id=`${fid}-email`
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="Votre email..."
+                required
+                aria-describedby=`${fid}-email-error`
+                class="w-full rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
+              )
+              p.contact-field-error(
+                id=`${fid}-email-error`
+                data-field-error="email"
+                hidden
+                role="alert"
+                class="mt-1.5 mb-0 text-[12px] font-medium text-[#8e3b63]"
+              )
+
+          .contact-field
+            label.sr-only(for=`${fid}-message`) Votre message
+            textarea.contact-input.contact-textarea(
+              id=`${fid}-message`
+              name="message"
+              rows="7"
+              placeholder="Votre message..."
+              required
+              aria-describedby=`${fid}-message-error`
+              class="w-full resize-y rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3.5 text-[15px] leading-[1.65] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
+            )
+            p.contact-field-error(
+              id=`${fid}-message-error`
+              data-field-error="message"
+              hidden
+              role="alert"
+              class="mt-1.5 mb-0 text-[12px] font-medium text-[#8e3b63]"
+            )
+
+        .contact-actions(class="pt-1 flex flex-wrap items-center justify-between gap-4")
+          button.button.button-primary.contact-submit(
+            type="submit"
+            class="cursor-pointer px-6"
+          )
+            span(data-submit-label)= buttonText
+            span(aria-hidden="true" class="text-[15px] leading-none transition-transform duration-150") →
+
+        .contact-demo-success(
+          data-ontology-success
+          hidden
+          role="status"
+          class="rounded-[8px] border border-[var(--accent-deep)] bg-[var(--paper)] px-4 py-3 text-[13.5px] text-[var(--ink)]"
+        )
+          strong Intrication confirmée :
+          |  votre message a bien été ancré dans la maisonnée (aucune URL d'envoi configurée sur ce formulaire).
+
+      //- Colonne 2 (bas sur mobile, droite sur desktop) : Scène ontologique
+      .contact-ontology-stage(
+        class="relative flex flex-col overflow-hidden rounded-[9px] border border-[var(--line)] bg-[var(--paper)]"
+      )
+        .contact-ontology-topbar(
+          class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-[11px]"
+        )
+          span.font-semibold.tracking-wider.uppercase(class="text-[var(--muted)]")
+            | Réseau d'intrication · Le Mallouestan
+          span.contact-ontology-badge(
+            data-ontology-badge
+            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] px-2.5 py-0.5 font-semibold text-[var(--ink)]"
+          )
+            | 0 / 3 ancrages matériels
+
+        .contact-ontology-canvas-wrap(class="relative min-h-[260px] flex-1 w-full max-[540px]:min-h-[235px]")
+          canvas(
+            data-ontology-canvas
+            aria-label="Graphe relationnel du Mallouestan illustrant l'ancrage matériel du message"
           )
 
-        .contact-field
-          label.sr-only(for=`${id}-email`) Votre email
-          input.contact-input(
-            id=`${id}-email`
-            type="email"
-            name="email"
-            autocomplete="email"
-            placeholder="Votre email..."
-            required
-            class="w-full rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
+          .contact-ontology-toast.is-hidden(
+            data-ontology-toast
+            role="status"
+            aria-live="polite"
+            class="pointer-events-none absolute right-3 bottom-3 left-3 z-10 mx-auto flex max-w-[460px] items-center gap-2.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface)]/95 px-3.5 py-2.5 text-[12.5px] leading-snug text-[var(--ink)] shadow-sm backdrop-blur-xs"
           )
+            span.h-2.w-2.shrink-0.rounded-full(
+              data-ontology-toast-dot
+              style="background-color: #8e3b63;"
+            )
+            span(data-ontology-toast-text)
 
-      .contact-field
-        label.sr-only(for=`${fid}-message`) Votre message
-        textarea.contact-input.contact-textarea(
-          id=`${id}-message`
-          name="message"
-          rows="7"
-          placeholder="Votre message..."
-          required
-          class="w-full resize-y rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3.5 text-[15px] leading-[1.65] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
+        .contact-ontology-inspector(
+          class="flex items-center gap-2 border-t border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-[12px] text-[var(--muted)]"
         )
-
-      .contact-actions(class="pt-1 flex items-center justify-start")
-        button.button.button-primary.contact-submit(
-          type="submit"
-          class="cursor-pointer px-6"
-        )
-          span= buttonText
-          span(aria-hidden="true" class="text-[15px] leading-none transition-transform duration-150") →
+          span.h-2.w-2.shrink-0.rounded-full(
+            data-ontology-inspector-dot
+            style="background-color: #4a6b53;"
+          )
+          span.truncate(data-ontology-inspector)
+            | Remplissez les champs ou survolez les nœuds pour ancrer le message
+            
+script(src=`${helpers.withBase("/assets/theme/js/contact-form.js")}` defer)

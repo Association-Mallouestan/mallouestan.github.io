@@ -1,4 +1,12 @@
 /_site/
 /content/
-
 .archify/
+.sass-cache
+.jekyll-cache
+.jekyll-metadata
+vendor
+node_modules
+bookshop-live.js
+.DS_Store
+assets/
+sw.js
