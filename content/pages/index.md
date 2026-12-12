@@ -7,6 +7,7 @@ layout: "layouts/bare.pug"
 google-drive-id: "1VAlJdYaujsMZ1ERTWeeaLBkACv0yzWFiAQYZb9jDdYs"
 source-url: "https://docs.google.com/document/d/1VAlJdYaujsMZ1ERTWeeaLBkACv0yzWFiAQYZb9jDdYs/edit?usp=drivesdk"
 ---
+
 ```component
 name: home-hero
 eyebrow: Lieu de vie collectif
@@ -68,4 +69,13 @@ eyebrow: Faire vivre le lieu
 title: Soutenir le Mallouestan
 description: Aidez-nous en faisant un don. Vous serez redirigé·e vers HelloAsso, notre partenaire pour la gestion des dons.
 note: Le Mallouestan est une association d'intérêt général. Vos dons peuvent ouvrir droit à une réduction d'impôt selon la réglementation en vigueur.
+```
+
+
+```component
+name: contact-form
+form_title: "Écrire au Mallouestan"
+form_description: "Une question sur une rencontre, un chantier ou nos écrits ? Laissez-nous un mot."
+form_success_page: "https://formspree.io/f/mgegrjrz"
+form_button_text: "Envoyer le message"
 ```

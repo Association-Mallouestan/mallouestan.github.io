@@ -1464,6 +1464,48 @@ body.menu-open {
   color: var(--ink) !important;
 }
 
+.contact-card {
+  box-shadow: 0 1px 0 rgba(29, 41, 34, 0.02);
+}
+
+.contact-input {
+  font-family: var(--sans);
+  appearance: none;
+}
+.contact-input:hover:not(:focus) {
+  border-color: #c5c8bc;
+}
+.contact-input:focus-visible {
+  border-color: #53663e;
+  background-color: var(--surface);
+  box-shadow: 0 0 0 3px rgba(215, 237, 117, 0.55);
+  outline: none;
+}
+.contact-input:-webkit-autofill, .contact-input:-webkit-autofill:hover, .contact-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--paper) inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.contact-textarea {
+  min-height: 168px;
+}
+
+.contact-submit:hover span[aria-hidden=true] {
+  transform: translateX(3px);
+}
+.contact-submit:focus-visible {
+  outline: 2px solid #53663e;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-input,
+  .contact-submit,
+  .contact-submit span[aria-hidden=true] {
+    transition: none;
+  }
+}
 .featured-story {
   display: grid;
   min-height: 390px;
