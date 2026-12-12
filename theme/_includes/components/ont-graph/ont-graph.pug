@@ -6,22 +6,19 @@ header.relative.z-20.w-full.max-w-7xl.mx-auto.px-5.pt-6.pb-2.flex.items-center.j
     href="/"
     )
     span.rounded-full.bg-moss.transition-colors(class="w-2.5 h-2.5 group-hover:bg-plum")
-    span.text-xs.font-semibold.tracking-widest.uppercase(class="sm:text-sm") Le Mallouestan · Erreur 404
+    span.text-xs.font-semibold.tracking-widest.uppercase(class="sm:text-sm")=breadcrumb
 // Main Split / Layered Layout: Typography + Interactive Ontological Graph
 main.relative.z-10.flex-1.w-full.max-w-7xl.mx-auto.px-5.py-4.grid.grid-cols-1.gap-6.items-center(class="sm:px-8 lg:py-6 lg:grid-cols-12 lg:gap-8")
   // Left Column: Editorial Quote & Controls
   section.flex.flex-col.justify-center.space-y-6.order-2(class="lg:col-span-5 lg:order-1")
     // Main User Quote
     .space-y-3
-      h1.font-serif.text-3xl.tracking-tight.text-ink.font-normal(class="sm:text-4xl xl:text-[2.65rem] leading-[1.16]") Cette page n'existe pas, même si peut-être vous le souhaitez très fort
+      h1.font-serif.text-3xl.tracking-tight.text-ink.font-normal(class="sm:text-4xl xl:text-[2.65rem] leading-[1.16]")= description 
       p.font-serif.italic.text-xl.text-plum.leading-snug(class="sm:text-2xl")
-        span.plum-underline (c'est de la faute du matérialisme)
-    // Brief Philosophical Note echoing Chapter VII
-    p.text-sm.text-charcoal.leading-relaxed.max-w-md(class="sm:text-base")
-      | Pour qu'un objet — ou une page web — fasse partie du réel, il lui faut des
-      strong.font-medium.text-ink conditions matérielles
-      | reliées au reste du vivant.
-      |   Sans humus, sans ruisseau ni maisonnée pour la porter...
+        span.plum-underline=underline
+
+    if brief
+      p.text-sm.text-charcoal.leading-relaxed.max-w-md(class="sm:text-base")= brief
     // Action Buttons
     .flex.flex-col.flex-wrap.items-stretch.gap-3.pt-1(class="sm:flex-row sm:items-center")
       a.inline-flex.items-center.justify-center.px-5.rounded-xl.bg-ink.text-linen.font-medium.text-sm.shadow-sm.transition-all.duration-200(
