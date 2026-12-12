@@ -12,7 +12,7 @@ items:
       - title: Nos newsletters
         url: /t/newsletters/
       - title: Rencontres passées
-        url: /events/past/
+        url: /evenements/passes/
   - title: Ressources
     submenu:
       - title: Techniques
