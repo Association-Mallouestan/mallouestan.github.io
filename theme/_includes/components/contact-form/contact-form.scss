@@ -127,3 +127,16 @@
     min-height: 250px;
   }
 }
+
+.contact-layout {
+  align-items: start;
+}
+
+.contact-ontology-stage {
+  min-height: unset; // Overrides previous min-height: 100%
+}
+
+.contact-ontology-canvas-wrap {
+  height: 310px;
+  min-height: 260px;
+}

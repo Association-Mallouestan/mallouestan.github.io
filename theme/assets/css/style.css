@@ -1574,6 +1574,19 @@ body.menu-open {
     min-height: 250px;
   }
 }
+.contact-layout {
+  align-items: start;
+}
+
+.contact-ontology-stage {
+  min-height: unset;
+}
+
+.contact-ontology-canvas-wrap {
+  height: 310px;
+  min-height: 260px;
+}
+
 .featured-story {
   display: grid;
   min-height: 390px;
