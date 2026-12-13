@@ -1547,3 +1547,15 @@ body.menu-open {
     hyphens: auto;
     -webkit-hyphens: auto;
 }
+
+.article-page {
+  ul {
+    list-style: disc;
+    margin-bottom: 24px;
+  }
+
+  ol {
+    list-style: decimal;
+    margin-bottom: 24px;
+  }
+} 
