@@ -1425,6 +1425,7 @@ body.menu-open {
 
   .article-page {
     padding-block: 34px 72px;
+    overflow-x: hidden;
   }
 
   .back-link {
@@ -1517,4 +1518,25 @@ body.menu-open {
 .button-secondary:hover {
   border-color: var(--ink);
   color: var(--ink) !important;
+}
+
+.article-header h2 {
+  font-size: 1.5rem;
+}
+
+/* Target tables inside your rendered markdown container */
+.article-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+}
+
+/* Optional: prevent columns from squishing too tightly */
+.article-content th,
+.article-content td {
+  white-space: nowrap;
+  padding: 0.75rem 1rem;
 }

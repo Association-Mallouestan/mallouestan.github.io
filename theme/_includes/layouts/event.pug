@@ -11,13 +11,15 @@ block content
       p.eyebrow Rencontres
       h2= eventTitle
       p.event-dates
-        time(datetime=eventDateTime(startDate, startTime))= new Date(startDate).toLocaleString()
-        if endDate && endDate !== startDate
-          span.date-separator —
-          time(datetime=eventDateTime(endDate, endTime))= endDate
-        else if endTime
-          span.date-separator —
-          time(datetime=eventDateTime(startDate, endTime))= `jusqu’à ${endTime}`
+        - const sDate = new Date(startDate);
+        if endDate
+          - const eDate = new Date(endDate);
+          if sDate.toLocaleDateString() == eDate.toLocaleDateString()
+            time(datetime=eventDateTime(startDate, startTime))= `Le ${sDate.toLocaleDateString('fr-FR')} à ${sDate.toLocaleTimeString('fr-FR', {hour: 'numeric',minute:'2-digit'}).replace(":", "h")} jusqu’à ${eDate.toLocaleTimeString('fr-FR', {hour: 'numeric',minute:'2-digit'}).replace(":", "h")}`
+          else 
+            time(datetime=eventDateTime(startDate, startTime))= `Le ${sDate.toLocaleDateString('fr-FR')} à ${sDate.toLocaleTimeString('fr-FR', {hour: 'numeric',minute:'2-digit'}).replace(":", "h")} jusqu’au ${eDate.toLocaleDateString('fr-FR')} à ${eDate.toLocaleTimeString('fr-FR', {hour: 'numeric',minute:'2-digit'}).replace(":", "h")}`
+        else 
+          time(datetime=eventDateTime(startDate, startTime))= new Date(startDate).toLocaleString('fr-FR')
 
       != helpers.component('save-the-date', { startDate, endDate})
 

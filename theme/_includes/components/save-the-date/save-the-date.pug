@@ -59,7 +59,7 @@
   var model = null;
 
   if (start) {
-    var locale = opts.locale || 'en-GB';
+    var locale = opts.locale || 'fr-FR';
     var isSameDay = !end || (
       start.year === end.year &&
       start.month === end.month &&
@@ -163,7 +163,7 @@
       var fallbackEnd = end || parseISO(new Date(start.date.getTime() + 3600000));
       var queryParts = [
         'action=TEMPLATE',
-        'text=' + encodeURIComponent(opts.title || 'Event'),
+        'text=' + encodeURIComponent(opts.title || 'Événement'),
         'dates=' + encodeURIComponent(toStamp(start) + '/' + toStamp(fallbackEnd))
       ];
       if (opts.description) queryParts.push('details=' + encodeURIComponent(opts.description));
@@ -175,7 +175,7 @@
     model = {
       startRaw: start.raw,
       endRaw: end ? end.raw : '',
-      eyebrow: opts.eyebrow || 'Save the Date',
+      eyebrow: opts.eyebrow || 'Save the date',
       monthYearLabel: monthYearLabel,
       dayBadge: pad2(start.day),
       fullStartDate: fullStartDate,
@@ -185,7 +185,7 @@
       timezone: opts.timezone || null,
       location: opts.location || null,
       gCalUrl: gCalUrl,
-      weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      weekdays: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
       cells: cells,
       ticks: ticks,
       durationMinutes: durationMinutes,
@@ -233,7 +233,7 @@ if model
             target="_blank"
             rel="noopener noreferrer"
           )
-            | Add to Google Calendar
+            | Ajouter à Google Agenda
             span(aria-hidden="true") ↗
 
     .save-date-visuals(aria-hidden="true")
@@ -317,10 +317,10 @@ if model
         badge.classList.remove('is-live', 'is-past');
 
         if (now >= start && now <= end) {
-          badge.textContent = 'Happening now';
+          badge.textContent = 'En cours';
           badge.classList.add('is-live');
         } else if (now > end) {
-          badge.textContent = 'Past event';
+          badge.textContent = 'Passé';
           badge.classList.add('is-past');
         } else {
           var totalMins = Math.max(1, Math.ceil(diffMs / 60000));
@@ -329,13 +329,13 @@ if model
           var mins = totalMins % 60;
 
           if (days > 1) {
-            badge.textContent = 'In ' + days + ' days';
+            badge.textContent = 'Dans ' + days + ' jours';
           } else if (days === 1) {
-            badge.textContent = 'Tomorrow';
+            badge.textContent = 'Demain';
           } else if (hours >= 1) {
-            badge.textContent = 'In ' + hours + 'h ' + mins + 'm';
+            badge.textContent = 'Dans ' + hours + 'h ' + mins + 'm';
           } else {
-            badge.textContent = 'In ' + mins + 'm';
+            badge.textContent = 'Dans ' + mins + 'm';
           }
         }
 
