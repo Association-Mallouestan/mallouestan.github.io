@@ -1486,6 +1486,13 @@ body.menu-open {
   padding: 0.75rem 1rem;
 }
 
+#main-content p {
+  text-align: justify;
+  text-justify: inter-character;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 .contact-card {
   box-shadow: 0 1px 0 rgba(29, 41, 34, 0.02);
 }
