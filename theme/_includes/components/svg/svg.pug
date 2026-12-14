@@ -1,8 +1,18 @@
-figure.svg-card
-  img.svg-image(
-    src!=helpers.withBase(src, site.basePath)
-    alt=alt
-    loading="lazy"
+- const hasSrc = typeof src !== "undefined" && src
+- const hasCaption = typeof caption !== "undefined" && caption
+- const hasAlt = typeof alt !== "undefined" && alt
+- const resolvedAlt = hasAlt ? alt : (hasCaption ? caption : "")
+- const figureUid = hasSrc ? "svg-fig-" + Math.abs(String(src + (hasCaption ? caption : "")).split("").reduce(function(acc, ch) { return ((acc << 5) - acc) + ch.charCodeAt(0); }, 0)) : "svg-fig"
+
+if hasSrc
+  figure.svg-card(
+    aria-labelledby=hasCaption ? figureUid : null
+    aria-label=!hasCaption && resolvedAlt ? resolvedAlt : "Illustration vectorielle SVG"
   )
-  if caption
-    figcaption.svg-caption= caption
+    img.svg-image(
+      src!=helpers.withBase(src, site.basePath)
+      alt=resolvedAlt
+      loading="lazy"
+    )
+    if hasCaption
+      figcaption.svg-caption(id=figureUid)= caption

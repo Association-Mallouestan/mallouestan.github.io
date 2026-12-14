@@ -1493,6 +1493,17 @@ body.menu-open {
   -webkit-hyphens: auto;
 }
 
+.page-content ul,
+.article-page ul {
+  list-style: disc;
+  margin-bottom: 24px;
+}
+.page-content ol,
+.article-page ol {
+  list-style: decimal;
+  margin-bottom: 24px;
+}
+
 .contact-card {
   box-shadow: 0 1px 0 rgba(29, 41, 34, 0.02);
 }

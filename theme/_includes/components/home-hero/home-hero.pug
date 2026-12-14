@@ -1,20 +1,46 @@
-section.home-hero.shell
+- const hasTitle = typeof title !== "undefined" && title
+- const hasEmphasis = typeof emphasis !== "undefined" && emphasis
+- const hasDescription = typeof description !== "undefined" && description
+- const hasHeading = hasTitle || hasEmphasis
+- const headingId = hasHeading ? "home-hero-heading" : null
+- const descriptionId = hasDescription ? "home-hero-description" : null
+- const fullHeadingText = `${hasTitle ? title : ""}${hasTitle && hasEmphasis ? " " : ""}${hasEmphasis ? emphasis : ""}`.trim()
+
+section.home-hero.shell(
+  aria-labelledby=headingId
+  aria-describedby=descriptionId
+)
   .hero-copy
-    p.eyebrow= eyebrow
-    h1
-      = title + " "
-      em= emphasis
-    p.hero-description= description
-    .hero-actions
-      a.button.button-primary(href!=helpers.withBase(buttonLink, site.basePath))
-        = buttonText
-        span(aria-hidden="true") ↗
-      if secondaryButtonText
-        a.button.button-secondary(href!=helpers.withBase(secondaryButtonLink, site.basePath))
+    if typeof eyebrow !== "undefined" && eyebrow
+      p.eyebrow= eyebrow
+    if hasHeading
+      h1(id=headingId)
+        if hasTitle
+          = title + " "
+        if hasEmphasis
+          em= emphasis
+    if hasDescription
+      p.hero-description(id=descriptionId)= description
+    .hero-actions(role="group" aria-label="Actions principales")
+      if typeof buttonLink !== "undefined" && buttonLink && typeof buttonText !== "undefined" && buttonText
+        a.button.button-primary(
+          href!=helpers.withBase(buttonLink, site.basePath)
+          aria-label=fullHeadingText ? `${buttonText} — ${fullHeadingText}` : buttonText
+        )
+          = buttonText
+          span(aria-hidden="true") ↗
+      if typeof secondaryButtonText !== "undefined" && secondaryButtonText && typeof secondaryButtonLink !== "undefined" && secondaryButtonLink
+        a.button.button-secondary(
+          href!=helpers.withBase(secondaryButtonLink, site.basePath)
+          aria-label=fullHeadingText ? `${secondaryButtonText} — ${fullHeadingText}` : secondaryButtonText
+        )
           = secondaryButtonText
           span(aria-hidden="true") ↗
-  if image
-    img.hero-image(src!=helpers.withBase(image, site.basePath) alt=imageAlt || "")
+  if typeof image !== "undefined" && image
+    img.hero-image(
+      src!=helpers.withBase(image, site.basePath)
+      alt=(typeof imageAlt !== "undefined" && imageAlt) ? imageAlt : ""
+    )
   else
     .hero-stamp(aria-hidden="true")
       span Un lieu

@@ -1,9 +1,12 @@
 -
-
   console.log("------", page.url, "------");
   //- À remplacer par votre domaine de production (ou via main['site-url'])
   const pagePath = typeof url !== 'undefined' ? url : '/'
   const canonicalUrl = `${site.url}${site.basePath}${pagePath}`.replace(/([^:]\/)\/+/g, '$1')
+
+  //- Normalisation d'URL pour détecter le lien actif (aria-current="page")
+  const normalizePath = (p) => (p && p.length > 1 ? p.replace(/\/+$/, '') : p || '/')
+  const currentNormalizedPath = normalizePath(pagePath)
 
   const siteName = 'Le Mallouestan'
   const pageTitle = title ? `${title} | ${siteName}` : `${siteName} — Lieu de vie collectif, écoféminisme et subsistance en Normandie`
@@ -140,41 +143,63 @@ html(lang="fr")
     block head
 
   body
-    #precache-loader.site-loader(hidden aria-hidden="true")
+    #precache-loader.site-loader(
+      role="region"
+      aria-labelledby="precache-title"
+      aria-describedby="precache-message"
+      aria-busy="false"
+      aria-hidden="true"
+      hidden
+    )
       .site-loader-panel
         .loader-visual(aria-hidden="true")
           .loader-orbit
           .loader-core M
         p.loader-eyebrow Première visite
-        p.loader-title Préparation du site.
+        p#precache-title.loader-title Préparation du site.
         p#precache-message.loader-message(aria-live="polite" aria-atomic="true") Préparation des pages et des ressources pour une visite plus rapide, même hors ligne.
         .loader-progress(
           id="precache-progress"
           role="progressbar"
           aria-label="Préparation des pages pour une consultation hors ligne"
+          aria-describedby="precache-count"
           aria-valuemin="0"
           aria-valuemax="100"
           aria-valuenow="0"
         )
           .loader-progress-track
             span#precache-progress-fill
-        .loader-progress-meta
+        .loader-progress-meta(aria-live="off")
           span#precache-count Démarrage…
           span#precache-percent 0%
         p.loader-footnote Encore un instant, le site sera bientôt prêt.
 
     a.skip-link(href="#main-content") Passer au contenu
 
-    header.site-header
+    header.site-header(role="banner")
       .shell.header-inner
         .brand
-          a.brand-logo-link(href!= helpers.withBase("/", site.basePath) aria-label="Accueil du Mallouestan")
-            img.brand-logo(src!= helpers.withBase("/assets/images/mallouestan-logo.jpg", site.basePath) alt="" width="48" height="48")
-          a.brand-name(href!= helpers.withBase("/", site.basePath)) Le Mallouestan
+          a.brand-logo-link(
+            href!= helpers.withBase("/", site.basePath)
+            aria-label="Accueil du Mallouestan"
+            aria-current=(currentNormalizedPath === '/' ? 'page' : undefined)
+          )
+            img.brand-logo(
+              src!= helpers.withBase("/assets/images/mallouestan-logo.jpg", site.basePath)
+              alt=""
+              aria-hidden="true"
+              width="48"
+              height="48"
+            )
+          a.brand-name(
+            href!= helpers.withBase("/", site.basePath)
+            aria-current=(currentNormalizedPath === '/' ? 'page' : undefined)
+          ) Le Mallouestan
         button.menu-toggle(
           type="button"
           aria-expanded="false"
           aria-controls="primary-navigation"
+          aria-haspopup="true"
           aria-label="Ouvrir le menu"
           data-menu-toggle
           hidden
@@ -184,41 +209,70 @@ html(lang="fr")
             span
             span
         nav#primary-navigation.site-nav(aria-label="Navigation principale")
-          each item in navigation.items
+          each item, index in navigation.items
             if item.submenu
+              - const submenuId = `nav-submenu-${index}`
               details.site-nav-menu
-                summary= item.title
-                .site-nav-dropdown
+                summary(
+                  aria-haspopup="true"
+                  aria-controls=submenuId
+                )= item.title
+                .site-nav-dropdown(
+                  id=submenuId
+                  role="group"
+                  aria-label=`Sous-menu ${item.title}`
+                )
                   each link in item.submenu
-                    a(href!= helpers.withBase(link.url, site.basePath))= link.title
+                    - const isCurrentSub = normalizePath(link.url) === currentNormalizedPath
+                    a(
+                      href!= helpers.withBase(link.url, site.basePath)
+                      aria-current=(isCurrentSub ? "page" : undefined)
+                    )= link.title
             else
-              a(href!= helpers.withBase(item.url, site.basePath))= item.title
+              - const isCurrentTop = normalizePath(item.url) === currentNormalizedPath
+              a(
+                href!= helpers.withBase(item.url, site.basePath)
+                aria-current=(isCurrentTop ? "page" : undefined)
+              )= item.title
       button.site-nav-backdrop(
         type="button"
         aria-label="Fermer la navigation"
+        aria-controls="primary-navigation"
+        tabindex="-1"
         data-menu-backdrop
         hidden
       )
 
-    main#main-content
+    main#main-content(tabindex="-1")
       block content
         != content
 
-    footer.site-footer
+    footer.site-footer(role="contentinfo")
       .shell.footer-inner
-        a.brand(href!= helpers.withBase("/", site.basePath) aria-label="Accueil du Mallouestan")
-          img.brand-logo(src!= helpers.withBase("/assets/images/mallouestan-logo.jpg", site.basePath) alt="" width="48" height="48")
+        a.brand(
+          href!= helpers.withBase("/", site.basePath)
+          aria-label="Accueil du Mallouestan"
+        )
+          img.brand-logo(
+            src!= helpers.withBase("/assets/images/mallouestan-logo.jpg", site.basePath)
+            alt=""
+            aria-hidden="true"
+            width="48"
+            height="48"
+          )
           span.brand-name Le Mallouestan
         p Un lieu de vie collectif à Souleuvre-en-Bocage (Normandie) autour de la subsistance écoféministe.
         span.footer-note © #{new Date().getFullYear()} Le Mallouestan - Built using "Shirley's Internet Cafe"
 
     dialog.article-image-viewer(
       data-image-viewer
+      aria-modal="true"
       aria-label="Photo en grand format"
     )
       button.article-image-viewer-close(
         type="button"
         data-image-viewer-close
         aria-label="Fermer la photo"
-      ) ×
+      )
+        span(aria-hidden="true") ×
       img(data-image-viewer-image alt="")

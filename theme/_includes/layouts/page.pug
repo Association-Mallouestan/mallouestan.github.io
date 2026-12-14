@@ -1,8 +1,11 @@
 extends ../base.pug
 
 block content
-  section.page-intro.shell
+  section.page-intro.shell(aria-labelledby="page-main-title")
     p.eyebrow= eyebrow || "Le Mallouestan"
-    h1= title || "Une collection de ressources"
-  .page-content.shell.prose
+    h1#page-main-title= title || "Une collection de ressources"
+  .page-content.shell.prose(
+    role="region"
+    aria-labelledby="page-main-title"
+  )
     != content

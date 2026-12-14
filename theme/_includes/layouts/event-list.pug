@@ -108,44 +108,115 @@ block content
       return groups;
     }, []);
 
-  section.archive-page.shell
+    const tagHue = hasTagPage && tagPage.metadata && Number.isFinite(tagPage.metadata.hue)
+      ? tagPage.metadata.hue
+      : undefined;
+
+  section.archive-page.shell(
+    aria-labelledby="events-page-title"
+    aria-describedby=ui.description ? "events-page-description" : null
+    class=tagHue !== undefined ? "has-tag-hue" : null
+    style=tagHue !== undefined ? `--tag-hue: ${tagHue}` : null
+  )
     header.page-intro
       p.eyebrow Rencontres
-      h1= ui.title
+      h1#events-page-title= ui.title
       if ui.description
-        p.page-description= ui.description
-      a.text-link(href!=helpers.withBase(ui.linkHref, site.basePath))= ui.linkLabel
+        p#events-page-description.page-description= ui.description
+      nav(aria-label="Basculer entre les périodes de rencontres" style="margin-top: 20px;")
+        a.text-link(href!=helpers.withBase(ui.linkHref, site.basePath))
+          = ui.linkLabel
+          |  
+          span(aria-hidden="true") →
 
     if activeEvents.length
-      each group in monthGroups
-        section.event-month-group
-          h2.event-month-heading= group.month
-          .post-grid
-            each event in group.events
+      each group, groupIndex in monthGroups
+        - const monthHeadingId = `event-month-${group.key}-${groupIndex}`
+        section.event-month-group(aria-labelledby=monthHeadingId)
+          h2.event-month-heading(id=monthHeadingId)= group.month
+          .post-grid(
+            role="feed"
+            aria-busy="false"
+            aria-labelledby=monthHeadingId
+          )
+            each event, eventIndex in group.events
               - const eventTitle = event.data.title || event.fileSlug.replace(/-/g, " ")
               - const start = parseValidDate(event.data.startDate)
               - const eventTime = event.data.startTime ? ` à ${event.data.startTime}` : ""
               - const eventDateTime = event.data.startTime ? `${event.data.startDate}T${event.data.startTime}` : event.data.startDate
               - const coverPicture = event.data["cover-picture"]
+              - const isExternal = Boolean(event.data["external-url"])
               - const eventUrl = event.data["external-url"] || event.url
-              - const externalTarget = event.data["external-url"] ? "_blank" : null
-              article.post-card
+              - const externalTarget = isExternal ? "_blank" : null
+              - const externalRel = isExternal ? "noopener noreferrer" : null
+              - const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
+              - const cardTitleId = `event-title-${groupIndex}-${event.fileSlug || eventIndex}`
+              - const cardDateId = start ? `event-date-${groupIndex}-${event.fileSlug || eventIndex}` : null
+              - const formattedDate = start ? `${start.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })}${eventTime}` : null
+
+              article.post-card(
+                aria-posinset=(eventIndex + 1)
+                aria-setsize=group.events.length
+                aria-labelledby=cardTitleId
+                aria-describedby=cardDateId
+              )
                 if coverPicture
-                  a.post-card-image(href!=helpers.withBase(eventUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null tabindex="-1" aria-hidden="true")
-                    img(src!=helpers.withBase(coverPicture, site.basePath) alt="" loading="lazy")
+                  a.post-card-image(
+                    href!=helpers.withBase(eventUrl, site.basePath)
+                    target=externalTarget
+                    rel=externalRel
+                    tabindex="-1"
+                    aria-hidden="true"
+                  )
+                    img(
+                      src!=helpers.withBase(coverPicture, site.basePath)
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                    )
                 .post-card-body
                   if start
-                    time.post-date(datetime=eventDateTime)= `${start.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })}${eventTime}`
-                  h3
-                    a(href!=helpers.withBase(eventUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null)= eventTitle
-                  p.post-author Une rencontre du Mallouestan
-                  a.text-link(href!=helpers.withBase(eventUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null aria-label=`Voir ${eventTitle}`) Voir la rencontre <span aria-hidden="true">↗</span>
+                    time.post-date(
+                      id=cardDateId
+                      datetime=eventDateTime
+                      aria-label=`Date de la rencontre : ${formattedDate}`
+                    )= formattedDate
+                  h3(id=cardTitleId)
+                    a(
+                      href!=helpers.withBase(eventUrl, site.basePath)
+                      target=externalTarget
+                      rel=externalRel
+                      aria-label=isExternal ? `${eventTitle}${externalNotice}` : null
+                    )= eventTitle
+                  p.post-author= event.data.author || "Une rencontre du Mallouestan"
+                  a.text-link(
+                    href!=helpers.withBase(eventUrl, site.basePath)
+                    target=externalTarget
+                    rel=externalRel
+                    aria-label=`Voir la rencontre : ${eventTitle}${formattedDate ? `, le ${formattedDate}` : ""}${externalNotice}`
+                  )
+                    | Voir la rencontre 
+                    span(aria-hidden="true") ↗
     else
-      p.empty-state= ui.emptyMessage
+      p.empty-state(role="status" aria-live="polite")= ui.emptyMessage
 
     if isMultiPageListing && pagination && pagination.href && (pagination.href.previous || pagination.href.next)
-      nav.pagination(aria-label="Pages des rencontres")
+      nav.pagination(aria-label="Pagination des rencontres")
         if pagination.href.previous
-          a.button.button-secondary(href!=helpers.withBase(pagination.href.previous, site.basePath))= isPastPage ? "← Rencontres plus récentes" : "← Rencontres précédentes"
+          - const prevText = isPastPage ? "Rencontres plus récentes" : "Rencontres précédentes"
+          a.button.button-secondary(
+            href!=helpers.withBase(pagination.href.previous, site.basePath)
+            rel="prev"
+            aria-label=`Page précédente : ${prevText}`
+          )
+            span(aria-hidden="true") ←
+            |  #{prevText}
         if pagination.href.next
-          a.button.button-secondary(href!=helpers.withBase(pagination.href.next, site.basePath))= isPastPage ? "Rencontres plus anciennes →" : "Rencontres suivantes →"
+          - const nextText = isPastPage ? "Rencontres plus anciennes" : "Rencontres suivantes"
+          a.button.button-secondary(
+            href!=helpers.withBase(pagination.href.next, site.basePath)
+            rel="next"
+            aria-label=`Page suivante : ${nextText}`
+          )
+            | #{nextText} 
+            span(aria-hidden="true") →

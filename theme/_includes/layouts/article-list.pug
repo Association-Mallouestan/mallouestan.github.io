@@ -2,42 +2,108 @@ extends ../base.pug
 
 block content
   - const articles = [...(pagination.items || [])].sort((a, b) => new Date(b.data.date || 0) - new Date(a.data.date || 0))
-  section.archive-page.shell
+  - const currentPageUrl = (typeof page !== 'undefined' && page.url) ? page.url : (typeof url !== 'undefined' ? url : '/ressources/')
+  - const normalizeUrl = (p) => (p && p.length > 1 ? p.replace(/\/+$/, '') : p || '/')
+  - const normalizedCurrentUrl = normalizeUrl(currentPageUrl)
+
+  section.archive-page.shell(
+    aria-labelledby="archive-page-title"
+    aria-describedby="archive-page-description"
+  )
     header.page-intro
       p.eyebrow Le Mallouestan
-      h1 Ressources.
-      p.page-description Des repères pour découvrir le lieu, comprendre notre démarche et partager les idées qui nous font avancer.
+      h1#archive-page-title Ressources.
+      p#archive-page-description.page-description Des repères pour découvrir le lieu, comprendre notre démarche et partager les idées qui nous font avancer.
       if collections.articlesTags.length
-        nav.article-list-filters(aria-label="Filtrer les ressources par thème")
-          span.article-list-filter-label Thèmes
-          a.article-filter-chip(aria-current="page" href!=helpers.withBase("/ressources/", site.basePath)) Toutes les ressources
+        nav.article-list-filters(aria-labelledby="filter-themes-label")
+          span#filter-themes-label.article-list-filter-label Thèmes
+          - const isAllCurrent = normalizedCurrentUrl === '/ressources' || normalizedCurrentUrl.startsWith('/ressources/page')
+          a.article-filter-chip(
+            aria-current=(isAllCurrent ? "page" : undefined)
+            href!=helpers.withBase("/ressources/", site.basePath)
+          ) Toutes les ressources
           each tag in collections.articlesTags
-            a.article-filter-chip(href!=helpers.withBase(tag.url, site.basePath))= tag.name
+            - const isTagCurrent = normalizeUrl(tag.url) === normalizedCurrentUrl
+            a.article-filter-chip(
+              aria-current=(isTagCurrent ? "page" : undefined)
+              href!=helpers.withBase(tag.url, site.basePath)
+            )= tag.name
+
     if articles.length
-      .post-grid
-        each article in articles
+      .post-grid(role="feed" aria-busy="false" aria-label="Liste des ressources")
+        each article, index in articles
           - const articleTitle = article.data.title || article.fileSlug.replace(/-/g, " ")
           - const published = article.data.date ? new Date(article.data.date) : null
           - const coverPicture = article.data["cover-picture"]
+          - const isExternal = Boolean(article.data["external-url"])
           - const articleUrl = helpers.withBase(article.data["external-url"] || article.url, site.basePath)
-          - const externalTarget = article.data["external-url"] ? "_blank" : null
-          article.post-card
+          - const externalTarget = isExternal ? "_blank" : null
+          - const externalRel = isExternal ? "noopener noreferrer" : null
+          - const cardTitleId = `resource-title-${article.fileSlug || index}`
+          - const cardAuthorId = `resource-author-${article.fileSlug || index}`
+          - const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
+
+          article.post-card(
+            aria-posinset=(index + 1)
+            aria-setsize=articles.length
+            aria-labelledby=cardTitleId
+            aria-describedby=cardAuthorId
+          )
             if coverPicture
-              a.post-card-image(href!=helpers.withBase(articleUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null tabindex="-1" aria-hidden="true")
-                img(src!=helpers.withBase(coverPicture, site.basePath) alt="" loading="lazy")
+              a.post-card-image(
+                href!=helpers.withBase(articleUrl, site.basePath)
+                target=externalTarget
+                rel=externalRel
+                tabindex="-1"
+                aria-hidden="true"
+              )
+                img(
+                  src!=helpers.withBase(coverPicture, site.basePath)
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                )
             .post-card-body
               if published
-                time.post-date(datetime=published.toISOString().slice(0, 10))= published.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
-              h2
-                a(href!=helpers.withBase(articleUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null)= articleTitle
-              p.post-author= article.data.author || "Le collectif du Mallouestan"
-              a.text-link(href!=helpers.withBase(articleUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null aria-label=`Lire ${articleTitle}`) Lire la ressource <span aria-hidden="true">↗</span>
+                - const formattedDate = published.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
+                time.post-date(
+                  datetime=published.toISOString().slice(0, 10)
+                  aria-label=`Publié le ${formattedDate}`
+                )= formattedDate
+              h2(id=cardTitleId)
+                a(
+                  href!=helpers.withBase(articleUrl, site.basePath)
+                  target=externalTarget
+                  rel=externalRel
+                  aria-label=(isExternal ? `${articleTitle}${externalNotice}` : undefined)
+                )= articleTitle
+              p.post-author(id=cardAuthorId)= article.data.author || "Le collectif du Mallouestan"
+              a.text-link(
+                href!=helpers.withBase(articleUrl, site.basePath)
+                target=externalTarget
+                rel=externalRel
+                aria-label=`Lire la ressource : ${articleTitle}${externalNotice}`
+              )
+                | Lire la ressource 
+                span(aria-hidden="true") ↗
     else
-      p.empty-state Aucune ressource pour le moment.
+      p.empty-state(role="status" aria-live="polite") Aucune ressource pour le moment.
 
     if pagination.href.previous || pagination.href.next
-      nav.pagination(aria-label="Pages des ressources")
+      nav.pagination(aria-label="Pagination des ressources")
         if pagination.href.previous
-          a.button.button-secondary(href!=helpers.withBase(pagination.href.previous, site.basePath)) ← Ressources plus récentes
+          a.button.button-secondary(
+            href!=helpers.withBase(pagination.href.previous, site.basePath)
+            rel="prev"
+            aria-label="Page précédente : ressources plus récentes"
+          )
+            span(aria-hidden="true") ←
+            |  Ressources plus récentes
         if pagination.href.next
-          a.button.button-secondary(href!=helpers.withBase(pagination.href.next, site.basePath)) Ressources plus anciennes →
+          a.button.button-secondary(
+            href!=helpers.withBase(pagination.href.next, site.basePath)
+            rel="next"
+            aria-label="Page suivante : ressources plus anciennes"
+          )
+            | Ressources plus anciennes 
+            span(aria-hidden="true") →

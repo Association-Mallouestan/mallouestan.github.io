@@ -5,27 +5,72 @@ block content
   - const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
   - const formatEventDate = (value, time) => `${formatDate(value)}${time ? ` à ${time}` : ""}`
   - const eventDateTime = (value, time) => time ? `${value}T${time}` : value
-  article.article-page
+  - const tagHue = (typeof tagData !== "undefined" && Array.isArray(tagData)) ? tagData.find((tag) => tag.metadata && Number.isFinite(tag.metadata.hue))?.metadata.hue : undefined
+  - const coverPicture = locals["cover-picture"]
+  - const coverAlt = locals["cover-alt"] || imageAlt || eventTitle
+
+  article.article-page(
+    aria-labelledby="event-page-title"
+    aria-describedby=startDate ? "event-page-dates" : null
+    class=tagHue !== undefined ? "has-tag-hue" : null
+    style=tagHue !== undefined ? `--tag-hue: ${tagHue}` : null
+  )
     header.article-header.shell--narrow
-      a.back-link(href!=helpers.withBase("/evenements/a-venir/", site.basePath)) ← Toutes les rencontres
+      a.back-link(
+        href!=helpers.withBase("/evenements/a-venir/", site.basePath)
+        aria-label="Retour à toutes les rencontres à venir"
+      )
+        span(aria-hidden="true") ←
+        |  Toutes les rencontres
       p.eyebrow Rencontres
-      h2= eventTitle
-      p.event-dates
-        - const sDate = new Date(startDate);
-        if endDate
-          - const eDate = new Date(endDate);
-          if sDate.toLocaleDateString() == eDate.toLocaleDateString()
-            time(datetime=eventDateTime(startDate, startTime))= `Le ${sDate.toLocaleDateString('fr-FR')} à ${sDate.toLocaleTimeString('fr-FR', {hour: 'numeric',minute:'2-digit'}).replace(":", "h")} jusqu’à ${eDate.toLocaleTimeString('fr-FR', {hour: 'numeric',minute:'2-digit'}).replace(":", "h")}`
-          else 
-            time(datetime=eventDateTime(startDate, startTime))= `Le ${sDate.toLocaleDateString('fr-FR')} à ${sDate.toLocaleTimeString('fr-FR', {hour: 'numeric',minute:'2-digit'}).replace(":", "h")} jusqu’au ${eDate.toLocaleDateString('fr-FR')} à ${eDate.toLocaleTimeString('fr-FR', {hour: 'numeric',minute:'2-digit'}).replace(":", "h")}`
-        else 
-          time(datetime=eventDateTime(startDate, startTime))= new Date(startDate).toLocaleString('fr-FR')
+      //- Conserve la balise h2 pour votre règle CSS (.article-header h2 { font-size: 1.5rem }) tout en exposant un titre principal niveau 1 aux lecteurs d'écran
+      h2#event-page-title(role="heading" aria-level="1")= eventTitle
 
-      != helpers.component('save-the-date', { startDate, endDate})
+      if startDate
+        - const sDate = new Date(startDate)
+        - const sDayFormatted = sDate.toLocaleDateString('fr-FR')
+        - const sSpokenDay = sDate.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+        - const sHourFormatted = sDate.toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }).replace(":", "h")
+        p#event-page-dates.event-dates(role="group" aria-label="Dates et horaires de la rencontre")
+          if endDate
+            - const eDate = new Date(endDate)
+            - const eDayFormatted = eDate.toLocaleDateString('fr-FR')
+            - const eSpokenDay = eDate.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+            - const eHourFormatted = eDate.toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }).replace(":", "h")
+            if sDayFormatted == eDayFormatted
+              | Le 
+              time(
+                datetime=eventDateTime(startDate, startTime)
+                aria-label=`Début : ${sSpokenDay} à ${sHourFormatted}`
+              )= `${sDayFormatted} à ${sHourFormatted}`
+              |  jusqu’à 
+              time(
+                datetime=eventDateTime(endDate, typeof endTime !== 'undefined' ? endTime : null)
+                aria-label=`Fin : ${eHourFormatted}`
+              )= eHourFormatted
+            else
+              | Le 
+              time(
+                datetime=eventDateTime(startDate, startTime)
+                aria-label=`Début : ${sSpokenDay} à ${sHourFormatted}`
+              )= `${sDayFormatted} à ${sHourFormatted}`
+              |  jusqu’au 
+              time(
+                datetime=eventDateTime(endDate, typeof endTime !== 'undefined' ? endTime : null)
+                aria-label=`Fin : ${eSpokenDay} à ${eHourFormatted}`
+              )= `${eDayFormatted} à ${eHourFormatted}`
+          else
+            time(
+              datetime=eventDateTime(startDate, startTime)
+              aria-label=`Date : ${sSpokenDay} à ${sHourFormatted}`
+            )= new Date(startDate).toLocaleString('fr-FR')
 
-    - const coverPicture = locals["cover-picture"]
+      div(role="region" aria-label="Ajouter cette rencontre à votre agenda")
+        != helpers.component('save-the-date', { startDate, endDate })
+
     if coverPicture
-      figure.article-cover.shell
-        img(src!=helpers.withBase(coverPicture, site.basePath) alt=eventTitle)
+      figure.article-cover.shell(aria-label="Illustration de la rencontre")
+        img(src!=helpers.withBase(coverPicture, site.basePath) alt=coverAlt)
+
     .article-content.shell--narrow.prose
       != content

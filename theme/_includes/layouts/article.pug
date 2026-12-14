@@ -4,60 +4,92 @@ block content
   - const articleTitle = title || page.fileSlug.replace(/-/g, " ")
   - const published = date ? new Date(date) : null
   - const tagHue = tagData.find((tag) => Number.isFinite(tag.metadata.hue))?.metadata.hue
-  article.article-page(class=tagHue !== undefined ? "has-tag-hue" : null style=tagHue !== undefined ? `--tag-hue: ${tagHue}` : null)
+  - const coverPicture = locals["cover-picture"]
+  - const coverAlt = locals["cover-alt"] || imageAlt || articleTitle
+
+  article.article-page(
+    aria-labelledby="article-page-title"
+    class=tagHue !== undefined ? "has-tag-hue" : null
+    style=tagHue !== undefined ? `--tag-hue: ${tagHue}` : null
+  )
     header.article-header.shell--narrow
-      a.back-link(href!=helpers.withBase("/ressources/", site.basePath)) ← Toutes les ressources
+      a.back-link(
+        href!=helpers.withBase("/ressources/", site.basePath)
+        aria-label="Retour à toutes les ressources"
+      )
+        span(aria-hidden="true") ←
+        |  Toutes les ressources
       p.eyebrow Ressources
-      h1= articleTitle
+      h1#article-page-title= articleTitle
       if tagLinks.length
-        nav.article-tags(aria-label="Thèmes de la ressource")
-          span.article-tags-label Thèmes
+        nav.article-tags(aria-labelledby="article-tags-heading")
+          span#article-tags-heading.article-tags-label Thèmes
           each tag in tagLinks
             a.tag-link(href!=helpers.withBase(tag.url, site.basePath))= tag.name
       .article-byline
         if author
-          span= author
+          span(aria-label=`Auteur : ${author}`)= author
         if published
-          time(datetime=published.toISOString().slice(0, 10))= published.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
-    - const coverPicture = locals["cover-picture"]
+          - const formattedDate = published.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
+          time(
+            datetime=published.toISOString().slice(0, 10)
+            aria-label=`Publié le ${formattedDate}`
+          )= formattedDate
+
     if coverPicture
-      figure.article-cover.shell
-        img(src!=helpers.withBase(coverPicture, site.basePath) alt=articleTitle)
+      figure.article-cover.shell(aria-label="Illustration de la ressource")
+        img(src!=helpers.withBase(coverPicture, site.basePath) alt=coverAlt)
+
     .article-content.shell--narrow.prose
       != content
+
     if folderData.length
-      section.course-playlist.shell--narrow(data-folder-playlist data-storage-key="fieldnotes:last-folder")
-        if folderData.length > 1
-          h2 Cette ressource existe dans les dossiers suivants
-          nav.course-playlist-folders(role="tablist" aria-label="Dossiers de formation")
+      - const hasMultipleFolders = folderData.length > 1
+      section.course-playlist.shell--narrow(
+        aria-labelledby=hasMultipleFolders ? "course-playlist-heading" : `folder-heading-${folderData[0].slug}`
+        data-folder-playlist
+        data-storage-key="fieldnotes:last-folder"
+      )
+        if hasMultipleFolders
+          h2#course-playlist-heading Cette ressource existe dans les dossiers suivants
+          //- Rôle tablist sur un conteneur neutre (pas <nav>, car les onglets ne sont pas des liens de navigation)
+          .course-playlist-folders(
+            role="tablist"
+            aria-labelledby="course-playlist-heading"
+          )
             each folder, index in folderData
+              - const folderLabel = folderData[0].metadata[folder.name] ? (folderData[0].metadata[folder.name].title || folder.name) : folder.name
               button.course-playlist-folder(
                 type="button"
                 role="tab"
                 id=`folder-tab-${folder.slug}`
                 aria-controls=`folder-panel-${folder.slug}`
                 aria-selected=index === 0 ? "true" : "false"
+                tabindex=index === 0 ? "0" : "-1"
                 data-folder-tab=folder.slug
-              )= folderData[0].metadata[folder.name] ? folderData[0].metadata[folder.name].title : folder.name
+              )= folderLabel
+
         each folder, index in folderData
+          - const folderTitle = (folderData[0].metadata[folder.name] && folderData[0].metadata[folder.name].title) ? folderData[0].metadata[folder.name].title : folder.name
+          - const panelHeadingId = `folder-heading-${folder.slug}`
+          - const panelCountId = `folder-count-${folder.slug}`
+          //- role="tabpanel" uniquement lorsqu'il y a un vrai tablist (> 1 dossier)
           section.course-playlist-panel(
             id=`folder-panel-${folder.slug}`
-            role="tabpanel"
-            aria-labelledby=folderData.length > 1 ? `folder-tab-${folder.slug}` : null
-            aria-label=folderData.length === 1 ? folder.name : null
-            tabindex="0"
+            role=hasMultipleFolders ? "tabpanel" : "region"
+            aria-labelledby=hasMultipleFolders ? `folder-tab-${folder.slug}` : panelHeadingId
+            aria-describedby=panelCountId
+            tabindex=hasMultipleFolders ? "0" : null
+            hidden=(hasMultipleFolders && index > 0 ? true : null)
             data-folder-panel=folder.slug
           )
-            if folderData[0].metadata[folder.name]
-              h3= folderData[0].metadata[folder.name].title || folder.name
-            else
-              h3= folder.name
-            p.course-playlist-count= `${folder.count} ${folder.count === 1 ? "ressource" : "ressources"}`
-            ol.course-playlist-items
+            h3(id=panelHeadingId)= folderTitle
+            p.course-playlist-count(id=panelCountId)= `${folder.count} ${folder.count === 1 ? "ressource" : "ressources"}`
+            ol.course-playlist-items(aria-labelledby=panelHeadingId)
               - const currentResource = folder.resources[folder.currentIndex]
               -
                 const sortedResources = [...folder.resources].sort((a, b) => {
-                  return new Date(b.date) - new Date(a.date) // Newest first (swap a and b for oldest first)
+                  return new Date(b.date) - new Date(a.date)
                 })
 
               each resource in sortedResources
@@ -65,20 +97,57 @@ block content
                 - const isExternal = Boolean(resource.data["external-url"])
                 - const resourceUrl = resource.data["external-url"] || resource.url
                 - const resourceTitle = resource.data.title || resource.fileSlug.replace(/-/g, " ")
-                li(class=isCurrent ? "is-current" : null)
+                - const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
+                li(
+                  class=isCurrent ? "is-current" : null
+                  aria-current=isCurrent ? "page" : null
+                )
                   if isCurrent
-                    span(aria-current="page")= resourceTitle
+                    span= resourceTitle
+                    span(class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;")  (ressource actuelle)
                   else
                     a(
                       href=resourceUrl
                       target=isExternal ? "_blank" : null
                       rel=isExternal ? "noopener noreferrer" : null
+                      aria-label=isExternal ? `${resourceTitle}${externalNotice}` : null
                     )= resourceTitle
-            nav.course-playlist-navigation(aria-label=`Parcourir les ressources de ${folder.name}`)
-              if folder.previous
-                a(href!=helpers.withBase(folder.previous.data["external-url"] || folder.previous.url, site.basePath) target=folder.previous.data["external-url"] ? "_blank" : null rel=folder.previous.data["external-url"] ? "noopener noreferrer" : null) ← Précédente
-              if folder.next
-                a(href!=helpers.withBase(folder.next.data["external-url"] || folder.next.url, site.basePath) target=folder.next.data["external-url"] ? "_blank" : null rel=folder.next.data["external-url"] ? "noopener noreferrer" : null) Suivante →
+                      if isExternal
+                        span(aria-hidden="true")  ↗
+
+            if folder.previous || folder.next
+              nav.course-playlist-navigation(aria-label=`Parcourir les ressources du dossier ${folderTitle}`)
+                if folder.previous
+                  - const prevIsExt = Boolean(folder.previous.data["external-url"])
+                  - const prevTitle = folder.previous.data.title || folder.previous.fileSlug.replace(/-/g, " ")
+                  - const prevNotice = prevIsExt ? " (s’ouvre dans un nouvel onglet)" : ""
+                  a(
+                    href!=helpers.withBase(folder.previous.data["external-url"] || folder.previous.url, site.basePath)
+                    target=prevIsExt ? "_blank" : null
+                    rel=prevIsExt ? "noopener noreferrer" : null
+                    rel-nav="prev"
+                    aria-label=`Ressource précédente : ${prevTitle}${prevNotice}`
+                  )
+                    span(aria-hidden="true") ←
+                    |  Précédente
+                if folder.next
+                  - const nextIsExt = Boolean(folder.next.data["external-url"])
+                  - const nextTitle = folder.next.data.title || folder.next.fileSlug.replace(/-/g, " ")
+                  - const nextNotice = nextIsExt ? " (s’ouvre dans un nouvel onglet)" : ""
+                  a(
+                    href!=helpers.withBase(folder.next.data["external-url"] || folder.next.url, site.basePath)
+                    target=nextIsExt ? "_blank" : null
+                    rel=nextIsExt ? "noopener noreferrer" : null
+                    aria-label=`Ressource suivante : ${nextTitle}${nextNotice}`
+                  )
+                    | Suivante 
+                    span(aria-hidden="true") →
+
     footer.article-footer.shell--narrow
-      a.back-link(href!=helpers.withBase("/ressources/", site.basePath)) ← Plus de ressources
+      a.back-link(
+        href!=helpers.withBase("/ressources/", site.basePath)
+        aria-label="Voir plus de ressources"
+      )
+        span(aria-hidden="true") ←
+        |  Plus de ressources
     script(src!=helpers.withBase("/assets/theme/js/folder-playlist.js", site.basePath) defer)

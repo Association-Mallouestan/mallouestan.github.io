@@ -1,25 +1,38 @@
-section.tabs
-  if tabs && tabs.length
+- const tabItems = (typeof tabs !== "undefined" && Array.isArray(tabs)) ? tabs : []
+- const resolvedGroupId = (typeof groupId !== "undefined" && groupId) ? groupId : ("tabs-" + Math.abs(tabItems.map(function(t) { return (t && t.title) || ""; }).join("|").split("").reduce(function(acc, ch) { return ((acc << 5) - acc) + ch.charCodeAt(0); }, 0)))
+- const tabsSectionLabel = (typeof label !== "undefined" && label) ? label : "Sections de contenu"
+- const tabsHeadingId = `${resolvedGroupId}-label`
+
+if tabItems.length
+  section.tabs(
+    aria-labelledby=tabsHeadingId
+  )
+    span.sr-only(id=tabsHeadingId)= tabsSectionLabel
     .tabs(data-tabs)
-      .tabs-list(role="tablist" aria-label="Content sections")
-        each tab, index in tabs
+      .tabs-list(
+        role="tablist"
+        aria-labelledby=tabsHeadingId
+      )
+        each tab, index in tabItems
           - const isFirst = index === 0
-          - const tabId = `${groupId}-tab-${index}`
-          - const panelId = `${groupId}-panel-${index}`
+          - const tabId = `${resolvedGroupId}-tab-${index}`
+          - const panelId = `${resolvedGroupId}-panel-${index}`
           button.tabs-trigger(
             type="button"
             role="tab"
             id=tabId
             aria-selected=isFirst ? "true" : "false"
             aria-controls=panelId
+            aria-posinset=(index + 1)
+            aria-setsize=tabItems.length
             tabindex=isFirst ? "0" : "-1"
           )= tab.title
 
       .tabs-panels
-        each tab, index in tabs
+        each tab, index in tabItems
           - const isFirst = index === 0
-          - const tabId = `${groupId}-tab-${index}`
-          - const panelId = `${groupId}-panel-${index}`
+          - const tabId = `${resolvedGroupId}-tab-${index}`
+          - const panelId = `${resolvedGroupId}-panel-${index}`
           .tabs-panel.prose(
             role="tabpanel"
             id=panelId

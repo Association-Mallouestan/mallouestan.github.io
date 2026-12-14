@@ -3,21 +3,50 @@
 if featured
   - const featuredTitle = featured.data.title || featured.fileSlug.replace(/-/g, " ")
   - const featuredDate = featured.data.date ? new Date(featured.data.date) : null
+  - const formattedFeaturedDate = featuredDate ? featuredDate.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" }) : null
   - const featuredImage = featured.data["cover-picture"]
+  - const featuredImageAlt = featured.data["cover-alt"] || featured.data.imageAlt || featuredTitle
+  - const isExternal = Boolean(featured.data["external-url"])
   - const featuredUrl = featured.data["external-url"] || featured.url
-  - const externalTarget = featured.data["external-url"] ? "_blank" : null
-  section.featured-story.shell(aria-labelledby="featured-title")
-    .featured-image
+  - const externalTarget = isExternal ? "_blank" : null
+  - const externalRel = isExternal ? "noopener noreferrer" : null
+  - const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
+  - const ctaText = (typeof linkText !== "undefined" && linkText) ? linkText : "Lire l’article"
+  - const dateId = featuredDate ? "featured-story-date" : null
+
+  section.featured-story.shell(
+    aria-labelledby="featured-title"
+    aria-describedby=dateId
+  )
+    .featured-image(aria-hidden=!featuredImage ? "true" : null)
       if featuredImage
-        img(src!=helpers.withBase(featuredImage, site.basePath) alt=featuredTitle)
+        img(
+          src!=helpers.withBase(featuredImage, site.basePath)
+          alt=featuredImageAlt
+        )
       else
-        .image-placeholder
+        .image-placeholder(aria-hidden="true")
     .featured-copy
-      p.eyebrow= eyebrow
+      if typeof eyebrow !== "undefined" && eyebrow
+        p.eyebrow= eyebrow
       h2#featured-title
-        a(href!=helpers.withBase(featuredUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null)= featuredTitle
+        a(
+          href!=helpers.withBase(featuredUrl, site.basePath)
+          target=externalTarget
+          rel=externalRel
+          aria-label=isExternal ? `${featuredTitle}${externalNotice}` : null
+        )= featuredTitle
       if featuredDate
-        time(datetime=featuredDate.toISOString().slice(0, 10))= featuredDate.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
-      a.text-link(href!=helpers.withBase(featuredUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null)
-        = linkText
+        time(
+          id=dateId
+          datetime=featuredDate.toISOString().slice(0, 10)
+          aria-label=`Publié le ${formattedFeaturedDate}`
+        )= formattedFeaturedDate
+      a.text-link(
+        href!=helpers.withBase(featuredUrl, site.basePath)
+        target=externalTarget
+        rel=externalRel
+        aria-label=`${ctaText} : ${featuredTitle}${formattedFeaturedDate ? `, publié le ${formattedFeaturedDate}` : ""}${externalNotice}`
+      )
+        = ctaText
         span(aria-hidden="true") ↗

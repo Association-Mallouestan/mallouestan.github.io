@@ -1,57 +1,119 @@
 - const articles = [...(collections.articles || [])].sort((a, b) => new Date(b.data.date || 0) - new Date(a.data.date || 0))
 - const recentArticles = articles.slice(1, Number(count || 3) + 1)
-section.latest-section.shell(aria-labelledby="latest-title")
+- const sectionHeadingId = "latest-title"
+- const trackId = "latest-posts-track"
+- const sectionLabel = (typeof title !== "undefined" && title) ? title : "Dernières ressources"
+- const archiveHref = (typeof helpers !== "undefined" && helpers.withBase && typeof site !== "undefined") ? helpers.withBase("/ressources/", site.basePath) : "/ressources/"
+
+section.latest-section.shell(aria-labelledby=sectionHeadingId)
   .section-heading
     div
-      p.eyebrow= eyebrow
-      h2#latest-title= title
-    a.text-link(href="/ressources/")
-      = linkText
-      span(aria-hidden="true") ↗
+      if typeof eyebrow !== "undefined" && eyebrow
+        p.eyebrow= eyebrow
+      h2#latest-title= sectionLabel
+    if typeof linkText !== "undefined" && linkText
+      a.text-link(
+        href!=archiveHref
+        aria-label=`${linkText} — ${sectionLabel}`
+      )
+        = linkText
+        span(aria-hidden="true") ↗
+
   if recentArticles.length
-    .home-carousel(data-home-carousel)
-      .home-carousel-controls(aria-label=`Commandes du carrousel : ${title}`)
+    .home-carousel(
+      data-home-carousel
+      role="region"
+      aria-roledescription="carrousel"
+      aria-labelledby=sectionHeadingId
+    )
+      .home-carousel-controls(
+        role="group"
+        aria-label=`Commandes du carrousel : ${sectionLabel}`
+      )
         button.home-carousel-button(
           type="button"
           data-carousel-prev
-          aria-label=`Cartes précédentes : ${title}`
-          aria-controls="latest-posts-track"
+          aria-label=`Ressources précédentes : ${sectionLabel}`
+          aria-controls=trackId
           disabled
         )
           span(aria-hidden="true") ←
         button.home-carousel-button(
           type="button"
           data-carousel-next
-          aria-label=`Cartes suivantes : ${title}`
-          aria-controls="latest-posts-track"
+          aria-label=`Ressources suivantes : ${sectionLabel}`
+          aria-controls=trackId
           disabled
         )
           span(aria-hidden="true") →
-      .post-grid.post-grid--home.home-carousel-track#latest-posts-track(
+
+      .post-grid.post-grid--home.home-carousel-track(
+        id=trackId
         data-carousel-track
-        role="region"
-        aria-roledescription="carrousel"
-        aria-label=title
+        role="list"
+        aria-live="polite"
+        aria-atomic="false"
+        aria-label=`Liste des ressources : ${sectionLabel}`
         tabindex="0"
       )
-        each article in recentArticles
+        each article, index in recentArticles
           - const articleTitle = article.data.title || article.fileSlug.replace(/-/g, " ")
           - const published = article.data.date ? new Date(article.data.date) : null
+          - const formattedDate = published ? published.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" }) : null
           - const coverPicture = article.data["cover-picture"]
-          - const articleUrl = article.data["external-url"] || article.url
-          - const externalTarget = article.data["external-url"] ? "_blank" : null
-          article.post-card
+          - const isExternal = Boolean(article.data["external-url"])
+          - const rawUrl = article.data["external-url"] || article.url
+          - const articleUrl = (typeof helpers !== "undefined" && helpers.withBase && typeof site !== "undefined") ? helpers.withBase(rawUrl, site.basePath) : rawUrl
+          - const externalTarget = isExternal ? "_blank" : null
+          - const externalRel = isExternal ? "noopener noreferrer" : null
+          - const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
+          - const cardTitleId = `latest-post-title-${article.fileSlug || index}`
+          - const cardAuthorId = `latest-post-author-${article.fileSlug || index}`
+
+          article.post-card(
+            role="listitem"
+            aria-roledescription="diapositive"
+            aria-label=`Ressource ${index + 1} sur ${recentArticles.length}`
+            aria-posinset=(index + 1)
+            aria-setsize=recentArticles.length
+            aria-labelledby=cardTitleId
+            aria-describedby=cardAuthorId
+          )
             if coverPicture
-              a.post-card-image(href!=helpers.withBase(articleUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null tabindex="-1" aria-hidden="true")
-                img(src!=helpers.withBase(coverPicture, site.basePath) alt="" loading="lazy")
+              a.post-card-image(
+                href!=articleUrl
+                target=externalTarget
+                rel=externalRel
+                tabindex="-1"
+                aria-hidden="true"
+              )
+                img(
+                  src!=helpers.withBase(coverPicture, site.basePath)
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                )
             .post-card-body
               if published
-                time.post-date(datetime=published.toISOString().slice(0, 10))= published.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
-              h3
-                a(href!=helpers.withBase(articleUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null)= articleTitle
-              p.post-author= article.data.author || "Le collectif du Mallouestan"
-              a.text-link(href!=helpers.withBase(articleUrl, site.basePath) target=externalTarget rel=externalTarget ? "noopener noreferrer" : null aria-label=`Lire ${articleTitle}`)
-                | Lire la ressource
+                time.post-date(
+                  datetime=published.toISOString().slice(0, 10)
+                  aria-label=`Publié le ${formattedDate}`
+                )= formattedDate
+              h3(id=cardTitleId)
+                a(
+                  href!=articleUrl
+                  target=externalTarget
+                  rel=externalRel
+                  aria-label=isExternal ? `${articleTitle}${externalNotice}` : null
+                )= articleTitle
+              p.post-author(id=cardAuthorId)= article.data.author || "Le collectif du Mallouestan"
+              a.text-link(
+                href!=articleUrl
+                target=externalTarget
+                rel=externalRel
+                aria-label=`Lire la ressource : ${articleTitle}${externalNotice}`
+              )
+                | Lire la ressource 
                 span(aria-hidden="true") ↗
   else
-    p.empty-state De nouvelles ressources arriveront bientôt.
+    p.empty-state(role="status" aria-live="polite") De nouvelles ressources arriveront bientôt.

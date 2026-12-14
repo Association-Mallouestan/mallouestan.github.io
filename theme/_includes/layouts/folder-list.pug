@@ -5,32 +5,79 @@ block content
   - const metadataPresent = folderPage.metadata && Object.keys(folderPage.metadata).length > 0
   - const folderTitle = metadataPresent && folderPage.metadata.title || folderPage.name.replace(/-/g, " ")
   - const folderDescription = metadataPresent && folderPage.metadata.description || "Les ressources de ce dossier."
+  - const folderHue = metadataPresent && Number.isFinite(folderPage.metadata.hue) ? folderPage.metadata.hue : undefined
 
-  section.archive-page.shell
+  section.archive-page.shell(
+    aria-labelledby="folder-page-title"
+    aria-describedby="folder-page-description"
+    class=folderHue !== undefined ? "has-tag-hue" : null
+    style=folderHue !== undefined ? `--tag-hue: ${folderHue}` : null
+  )
     header.page-intro
       p.eyebrow Dossier
-      h1= folderTitle
-
-      p.page-description= folderDescription
+      h1#folder-page-title= folderTitle
+      p#folder-page-description.page-description= folderDescription
 
     if resources.length
-      .post-grid
-        each resource in resources
+      .post-grid(
+        role="feed"
+        aria-busy="false"
+        aria-label=`Ressources du dossier ${folderTitle}`
+      )
+        each resource, index in resources
           - const resourceTitle = resource.data.title || resource.fileSlug.replace(/-/g, " ")
           - const published = resource.data.date ? new Date(resource.data.date) : null
           - const coverPicture = resource.data["cover-picture"]
+          - const isExternal = Boolean(resource.data["external-url"])
           - const resourceUrl = helpers.withBase(resource.data["external-url"] || resource.url, site.basePath)
-          - const externalTarget = resource.data["external-url"] ? "_blank" : null
-          article.post-card
+          - const externalTarget = isExternal ? "_blank" : null
+          - const externalRel = isExternal ? "noopener noreferrer" : null
+          - const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
+          - const cardTitleId = `folder-resource-title-${resource.fileSlug || index}`
+          - const cardAuthorId = `folder-resource-author-${resource.fileSlug || index}`
+
+          article.post-card(
+            aria-posinset=(index + 1)
+            aria-setsize=resources.length
+            aria-labelledby=cardTitleId
+            aria-describedby=cardAuthorId
+          )
             if coverPicture
-              a.post-card-image(href!=resourceUrl target=externalTarget rel=externalTarget ? "noopener noreferrer" : null tabindex="-1" aria-hidden="true")
-                img(src!=helpers.withBase(coverPicture, site.basePath) alt="" loading="lazy")
+              a.post-card-image(
+                href!=resourceUrl
+                target=externalTarget
+                rel=externalRel
+                tabindex="-1"
+                aria-hidden="true"
+              )
+                img(
+                  src!=helpers.withBase(coverPicture, site.basePath)
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                )
             .post-card-body
               if published
-                time.post-date(datetime=published.toISOString().slice(0, 10))= published.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
-              h2
-                a(href!=resourceUrl target=externalTarget rel=externalTarget ? "noopener noreferrer" : null)= resourceTitle
-              p.post-author= resource.data.author || "Le collectif du Mallouestan"
-              a.text-link(href!=resourceUrl target=externalTarget rel=externalTarget ? "noopener noreferrer" : null aria-label=`Lire ${resourceTitle}`) Lire la ressource <span aria-hidden="true">↗</span>
+                - const formattedDate = published.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
+                time.post-date(
+                  datetime=published.toISOString().slice(0, 10)
+                  aria-label=`Publié le ${formattedDate}`
+                )= formattedDate
+              h2(id=cardTitleId)
+                a(
+                  href!=resourceUrl
+                  target=externalTarget
+                  rel=externalRel
+                  aria-label=isExternal ? `${resourceTitle}${externalNotice}` : null
+                )= resourceTitle
+              p.post-author(id=cardAuthorId)= resource.data.author || "Le collectif du Mallouestan"
+              a.text-link(
+                href!=resourceUrl
+                target=externalTarget
+                rel=externalRel
+                aria-label=`Lire la ressource : ${resourceTitle}${externalNotice}`
+              )
+                | Lire la ressource 
+                span(aria-hidden="true") ↗
     else
-      p.empty-state Aucune ressource dans ce dossier pour le moment.
+      p.empty-state(role="status" aria-live="polite") Aucune ressource dans ce dossier pour le moment.

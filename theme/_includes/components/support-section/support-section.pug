@@ -1,17 +1,41 @@
-section.support-section.shell(aria-labelledby="support-title")
+- const hasTitle = typeof title !== "undefined" && title
+- const hasDescription = typeof description !== "undefined" && description
+- const hasNote = typeof note !== "undefined" && note
+- const headingId = hasTitle ? "support-title" : null
+- const descriptionId = hasDescription ? "support-description" : null
+- const noteId = hasNote ? "support-note-text" : null
+- const describedByIds = [descriptionId, noteId].filter(Boolean).join(" ") || null
+- const contactHref = (typeof helpers !== "undefined" && helpers.withBase && typeof site !== "undefined") ? helpers.withBase("/contact/", site.basePath) : "/contact/"
+
+section.support-section.shell(
+  aria-labelledby=headingId
+  aria-describedby=describedByIds
+)
   .support-copy
-    p.eyebrow= eyebrow
-    h2#support-title= title
-    p= description
-    p.support-note
-      strong= note
-    a.text-link(href="/contact/")
+    if typeof eyebrow !== "undefined" && eyebrow
+      p.eyebrow= eyebrow
+    if hasTitle
+      h2#support-title= title
+    if hasDescription
+      p(id=descriptionId)= description
+    if hasNote
+      p.support-note(id=noteId aria-label=`Précision : ${note}`)
+        strong= note
+    a.text-link(
+      href!=contactHref
+      aria-label=hasTitle ? `Nous contacter au sujet de : ${title}` : "Nous contacter"
+    )
       | Nous contacter
+      |  
       span(aria-hidden="true") ↗
-  .support-widget
+  .support-widget(
+    role="region"
+    aria-label=hasTitle ? `Module de soutien et don — ${title}` : "Module de soutien et don HelloAsso"
+  )
     iframe(
       src="https://www.helloasso.com/associations/mallouestan-association/formulaires/6/widget-bouton"
-      title="Faire un don au Mallouestan"
+      title="Faire un don au Mallouestan via HelloAsso"
+      aria-label="Faire un don au Mallouestan via HelloAsso"
       loading="lazy"
       allowtransparency="true"
     )

@@ -6,15 +6,24 @@
   const actionUrl = typeof form_success_page !== "undefined" ? form_success_page : "";
   const buttonText = typeof form_button_text !== "undefined" && form_button_text ? form_button_text : "Envoyer le message";
 
+  const headingId = `${fid}-heading`;
+  const descriptionId = `${fid}-description`;
+  const formHeadingId = `${fid}-form-heading`;
+  const ontologyHeadingId = `${fid}-ontology-heading`;
+  const canvasDescId = `${fid}-ontology-desc`;
+
   const resolveUrl = (url) =>
     typeof helpers !== "undefined" && helpers.withBase && typeof site !== "undefined" && url.startsWith("/")
       ? helpers.withBase(url, site.basePath)
       : url;
 
   const rawAction = resolveUrl(actionUrl);
+
 section.contact-section.my-9(
   id=fid
   data-contact-ontology
+  aria-labelledby=(title || eyebrowText) ? headingId : null
+  aria-describedby=description ? descriptionId : null
   class="mb-[72px] max-[700px]:mb-12"
 )
   .contact-card(
@@ -23,25 +32,32 @@ section.contact-section.my-9(
     if eyebrowText || title || description
       header.contact-head(class="mb-8 max-w-[620px]")
         if eyebrowText
-          p.eyebrow(class="!mb-3")= eyebrowText
+          p.eyebrow(
+            id=!title ? headingId : null
+            class="!mb-3"
+          )= eyebrowText
         if title
           h2.contact-title(
+            id=headingId
             class="m-0 font-[family-name:var(--serif)] text-[clamp(32px,4vw,46px)] font-normal leading-[1.08] tracking-[-0.045em] text-[var(--ink)]"
           )= title
         if description
           p.contact-description(
+            id=descriptionId
             class="mt-4 mb-0 text-[16px] leading-[1.65] text-[var(--muted)]"
           )= description
 
     //- Grille 2 colonnes : Formulaire à gauche, Graphe à droite (et en dessous sur mobile)
     .contact-layout(
-        class="grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(360px,1.05fr)] lg:gap-8"
-        )
+      class="grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(360px,1.05fr)] lg:gap-8"
+    )
       //- Colonne 1 (haut sur mobile, gauche sur desktop) : Formulaire
       form.contact-form(
         action=rawAction
         method="POST"
         novalidate
+        aria-label=title ? `Formulaire : ${title}` : "Formulaire de contact"
+        aria-busy="false"
         class="flex flex-col justify-between gap-5"
       )
         .grid.gap-5
@@ -55,6 +71,8 @@ section.contact-section.my-9(
                 autocomplete="name"
                 placeholder="Votre nom..."
                 required
+                aria-required="true"
+                aria-invalid="false"
                 aria-describedby=`${fid}-name-error`
                 class="w-full rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
               )
@@ -63,6 +81,7 @@ section.contact-section.my-9(
                 data-field-error="name"
                 hidden
                 role="alert"
+                aria-live="assertive"
                 class="mt-1.5 mb-0 text-[12px] font-medium text-[#8e3b63]"
               )
 
@@ -75,6 +94,8 @@ section.contact-section.my-9(
                 autocomplete="email"
                 placeholder="Votre email..."
                 required
+                aria-required="true"
+                aria-invalid="false"
                 aria-describedby=`${fid}-email-error`
                 class="w-full rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-[15px] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
               )
@@ -83,6 +104,7 @@ section.contact-section.my-9(
                 data-field-error="email"
                 hidden
                 role="alert"
+                aria-live="assertive"
                 class="mt-1.5 mb-0 text-[12px] font-medium text-[#8e3b63]"
               )
 
@@ -94,6 +116,8 @@ section.contact-section.my-9(
               rows="7"
               placeholder="Votre message..."
               required
+              aria-required="true"
+              aria-invalid="false"
               aria-describedby=`${fid}-message-error`
               class="w-full resize-y rounded-[8px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3.5 text-[15px] leading-[1.65] text-[var(--ink)] placeholder:text-[var(--muted)] transition duration-150 focus:border-[#53663e] focus:bg-[var(--surface)] focus:outline-none"
             )
@@ -102,12 +126,14 @@ section.contact-section.my-9(
               data-field-error="message"
               hidden
               role="alert"
+              aria-live="assertive"
               class="mt-1.5 mb-0 text-[12px] font-medium text-[#8e3b63]"
             )
 
         .contact-actions(class="pt-1 flex flex-wrap items-center justify-between gap-4")
           button.button.button-primary.contact-submit(
             type="submit"
+            aria-label=buttonText
             class="cursor-pointer px-6"
           )
             span(data-submit-label)= buttonText
@@ -117,52 +143,75 @@ section.contact-section.my-9(
           data-ontology-success
           hidden
           role="status"
+          aria-live="polite"
           class="rounded-[8px] border border-[var(--accent-deep)] bg-[var(--paper)] px-4 py-3 text-[13.5px] text-[var(--ink)]"
         )
           strong Intrication confirmée :
           |  votre message a bien été ancré dans la maisonnée (aucune URL d'envoi configurée sur ce formulaire).
 
       //- Colonne 2 (bas sur mobile, droite sur desktop) : Scène ontologique
-      .contact-ontology-stage(
+      section.contact-ontology-stage(
+        role="region"
+        aria-labelledby=ontologyHeadingId
+        aria-describedby=canvasDescId
         class="relative flex flex-col overflow-hidden rounded-[9px] border border-[var(--line)] bg-[var(--paper)]"
       )
         .contact-ontology-topbar(
           class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-[11px]"
         )
-          span.font-semibold.tracking-wider.uppercase(class="text-[var(--muted)]")
+          span.font-semibold.tracking-wider.uppercase(
+            id=ontologyHeadingId
+            class="text-[var(--muted)]"
+          )
             | Réseau d'intrication · Le Mallouestan
           span.contact-ontology-badge(
             data-ontology-badge
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            aria-label="Nombre d'ancrages matériels actifs"
             class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--paper)] px-2.5 py-0.5 font-semibold text-[var(--ink)]"
           )
             | 0 / 3 ancrages matériels
 
+        p.sr-only(id=canvasDescId)
+          | Visualisation graphique interactive des relations matérielles et collectives au Mallouestan en fonction de la saisie du formulaire.
+
         .contact-ontology-canvas-wrap(class="relative min-h-[260px] flex-1 w-full max-[540px]:min-h-[235px]")
           canvas(
             data-ontology-canvas
+            role="img"
             aria-label="Graphe relationnel du Mallouestan illustrant l'ancrage matériel du message"
+            aria-describedby=canvasDescId
           )
+            | Graphe relationnel du Mallouestan illustrant l'ancrage matériel du message.
 
           .contact-ontology-toast.is-hidden(
             data-ontology-toast
             role="status"
             aria-live="polite"
+            aria-atomic="true"
             class="pointer-events-none absolute right-3 bottom-3 left-3 z-10 mx-auto flex max-w-[460px] items-center gap-2.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface)]/95 px-3.5 py-2.5 text-[12.5px] leading-snug text-[var(--ink)] shadow-sm backdrop-blur-xs"
           )
             span.h-2.w-2.shrink-0.rounded-full(
               data-ontology-toast-dot
+              aria-hidden="true"
               style="background-color: #8e3b63;"
             )
             span(data-ontology-toast-text)
 
         .contact-ontology-inspector(
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
           class="flex items-center gap-2 border-t border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-[12px] text-[var(--muted)]"
         )
           span.h-2.w-2.shrink-0.rounded-full(
             data-ontology-inspector-dot
+            aria-hidden="true"
             style="background-color: #4a6b53;"
           )
           span.truncate(data-ontology-inspector)
             | Remplissez les champs ou survolez les nœuds pour ancrer le message
-            
+
 script(src=`${helpers.withBase("/assets/theme/js/contact-form.js")}` defer)

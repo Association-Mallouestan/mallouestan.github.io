@@ -1,12 +1,42 @@
-section.project-intro.shell
-  .project-intro-image
-    img(src!=helpers.withBase(image, site.basePath) alt=imageAlt loading="lazy")
+- const hasTitle = typeof title !== "undefined" && title
+- const hasDescription = typeof description !== "undefined" && description
+- const introLinks = (typeof links !== "undefined" && Array.isArray(links)) ? links : []
+- const headingId = hasTitle ? "project-intro-heading" : null
+- const descriptionId = hasDescription ? "project-intro-description" : null
+
+section.project-intro.shell(
+  aria-labelledby=headingId
+  aria-describedby=descriptionId
+)
+  if typeof image !== "undefined" && image
+    .project-intro-image
+      img(
+        src!=helpers.withBase(image, site.basePath)
+        alt=(typeof imageAlt !== "undefined" && imageAlt) ? imageAlt : (hasTitle ? title : "")
+        loading="lazy"
+      )
   .project-intro-copy
-    p.eyebrow= eyebrow
-    h2= title
-    p= description
-    .project-intro-links
-      each link in links
-        a.text-link(href!=helpers.withBase(link.href, site.basePath) target=link.external ? "_blank" : null rel=link.external ? "noopener noreferrer" : null)
-          = link.text
-          span(aria-hidden="true") ↗
+    if typeof eyebrow !== "undefined" && eyebrow
+      p.eyebrow= eyebrow
+    if hasTitle
+      h2(id=headingId)= title
+    if hasDescription
+      p(id=descriptionId)= description
+    if introLinks.length
+      .project-intro-links(
+        role="group"
+        aria-label=hasTitle ? `Liens associés à ${title}` : "Liens associés au projet"
+      )
+        each link in introLinks
+          - const isExternal = Boolean(link.external)
+          - const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
+          - const linkAriaLabel = hasTitle ? `${link.text} — ${title}${externalNotice}` : (isExternal ? `${link.text}${externalNotice}` : null)
+          a.text-link(
+            href!=helpers.withBase(link.href, site.basePath)
+            target=isExternal ? "_blank" : null
+            rel=isExternal ? "noopener noreferrer" : null
+            aria-label=linkAriaLabel
+          )
+            = link.text
+            |  
+            span(aria-hidden="true") ↗

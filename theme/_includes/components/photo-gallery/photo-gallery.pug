@@ -1,13 +1,37 @@
-section.photo-gallery.shell(aria-labelledby="photo-gallery-title")
-  h2#photo-gallery-title= title
-  p= description
-  ul.photo-gallery-list
-    each photo in photos
-      li.photo-gallery-item
-        figure.photo-gallery-card
-          img.photo-gallery-image(
-            src!=helpers.withBase(photo.src, site.basePath)
-            alt=photo.alt
-            loading="lazy"
+- const galleryPhotos = (typeof photos !== "undefined" && Array.isArray(photos)) ? photos : []
+- const galleryTitle = (typeof title !== "undefined" && title) ? title : "Galerie photos"
+- const galleryDescription = (typeof description !== "undefined" && description) ? description : ""
+- const hasDescription = Boolean(galleryDescription)
+
+section.photo-gallery.shell(
+  aria-labelledby="photo-gallery-title"
+  aria-describedby=hasDescription ? "photo-gallery-description" : null
+)
+  h2#photo-gallery-title= galleryTitle
+  if hasDescription
+    p#photo-gallery-description= galleryDescription
+  if galleryPhotos.length
+    ul.photo-gallery-list(
+      aria-labelledby="photo-gallery-title"
+    )
+      each photo, index in galleryPhotos
+        - const photoSrc = (typeof helpers !== "undefined" && helpers.withBase && typeof site !== "undefined") ? helpers.withBase(photo.src, site.basePath) : photo.src
+        - const photoAlt = photo.alt || photo.caption || ""
+        - const figureId = `photo-figure-${index}`
+        li.photo-gallery-item(
+          aria-posinset=(index + 1)
+          aria-setsize=galleryPhotos.length
+        )
+          figure.photo-gallery-card(
+            aria-labelledby=photo.caption ? figureId : null
+            aria-label=!photo.caption && photoAlt ? photoAlt : `Photographie ${index + 1} sur ${galleryPhotos.length}`
           )
-          figcaption.photo-gallery-caption= photo.caption
+            img.photo-gallery-image(
+              src!=photoSrc
+              alt=photoAlt
+              loading="lazy"
+            )
+            if photo.caption
+              figcaption.photo-gallery-caption(id=figureId)= photo.caption
+  else
+    p(role="status" aria-live="polite") Aucune photographie à afficher pour le moment.
