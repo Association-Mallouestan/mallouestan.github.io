@@ -52,7 +52,7 @@ section.upcoming-events.shell(
         )
           span(aria-hidden="true") →
 
-      .post-grid.post-grid--home.home-carousel-track(
+      .event-grid.event-grid--home.home-carousel-track(
         id=trackId
         data-carousel-track
         role="list"
@@ -77,7 +77,7 @@ section.upcoming-events.shell(
           - const cardTitleId = `upcoming-event-title-${event.fileSlug || index}`
           - const cardDateId = formattedDate ? `upcoming-event-date-${event.fileSlug || index}` : null
 
-          article.post-card(
+          article.event-card(
             role="listitem"
             aria-roledescription="diapositive"
             aria-label=`Rencontre ${index + 1} sur ${events.length}`
@@ -87,7 +87,7 @@ section.upcoming-events.shell(
             aria-describedby=cardDateId
           )
             if coverPicture
-              a.post-card-image(
+              a.event-card-image(
                 href!=helpers.withBase(eventUrl, site.basePath)
                 target=externalTarget
                 rel=externalRel
@@ -100,7 +100,7 @@ section.upcoming-events.shell(
                   aria-hidden="true"
                   loading="lazy"
                 )
-            .post-card-body
+            .event-card-body
               if formattedDate
                 time.post-date(
                   id=cardDateId
@@ -114,7 +114,7 @@ section.upcoming-events.shell(
                   rel=externalRel
                   aria-label=isExternal ? `${eventTitle}${externalNotice}` : null
                 )= eventTitle
-              p.post-author= event.data.author || "Une rencontre du Mallouestan"
+              p.event-author= event.data.author || "Une rencontre du Mallouestan"
               a.text-link(
                 href!=helpers.withBase(eventUrl, site.basePath)
                 target=externalTarget
