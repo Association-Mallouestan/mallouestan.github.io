@@ -244,7 +244,7 @@ a {
 }
 .site-header {
   position: relative;
-  z-index: 5;
+  z-index: 20;
   border-bottom: 1px solid rgba(29, 41, 34, 0.1);
 }
 
