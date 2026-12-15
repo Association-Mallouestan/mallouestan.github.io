@@ -1,9 +1,11 @@
-/** Déclare les connecteurs disponibles et leurs options de lancement. */
+/** Déclare le connecteur Google Docs et ses options de lancement. */
+export const googleDocsMimeType = "application/vnd.google-apps.document";
+
 export const googleDriveModules = Object.freeze({
   "google-docs": Object.freeze({
     configKey: "documents",
     defaultEnabled: true,
-    mimeType: "application/vnd.google-apps.document",
+    mimeType: googleDocsMimeType,
     apiScope: "https://www.googleapis.com/auth/documents.readonly",
   }),
 });
