@@ -46,8 +46,6 @@ h1 {
 
   @page:first {
 
-    counter-reset: page 0;
-
     @bottom-right {
       content: none;
     }
