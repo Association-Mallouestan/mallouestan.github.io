@@ -204,7 +204,7 @@ if model
     .save-date-details
       .save-date-top
         p.eyebrow= model.eyebrow
-        span.save-date-countdown(data-countdown hidden)
+        span.no-print.save-date-countdown(data-countdown hidden)
 
       h2.save-date-heading
         if model.fullEndDate
@@ -227,7 +227,7 @@ if model
         p.save-date-location= model.location
 
       if model.gCalUrl
-        .save-date-actions
+        .save-date-actions.no-print
           a.text-link(
             href=model.gCalUrl
             target="_blank"
@@ -236,7 +236,7 @@ if model
             | Ajouter à Google Agenda
             span(aria-hidden="true") ↗
 
-    .save-date-visuals(aria-hidden="true")
+    .save-date-visuals.no-print(aria-hidden="true")
       .save-date-calendar
         .save-date-calendar-header
           span.save-date-month= model.monthYearLabel

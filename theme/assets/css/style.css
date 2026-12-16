@@ -1547,7 +1547,7 @@ h1 {
     break-after: avoid;
   }
   .no-print {
-    display: none;
+    display: none !important;
   }
   html {
     font-size: clamp(12px, 0.9rem + 0.25vw, 20px);

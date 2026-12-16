@@ -16,7 +16,7 @@ block content
     style=tagHue !== undefined ? `--tag-hue: ${tagHue}` : null
   )
     header.article-header.shell--narrow
-      a.back-link(
+      a.back-link.no-print(
         href!=helpers.withBase("/evenements/a-venir/", site.basePath)
         aria-label="Retour à toutes les rencontres à venir"
       )
@@ -31,7 +31,7 @@ block content
         - const sDayFormatted = sDate.toLocaleDateString('fr-FR')
         - const sSpokenDay = sDate.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
         - const sHourFormatted = sDate.toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }).replace(":", "h")
-        p#event-page-dates.event-dates(role="group" aria-label="Dates et horaires de la rencontre")
+        p.no-print#event-page-dates.event-dates(role="group" aria-label="Dates et horaires de la rencontre")
           if endDate
             - const eDate = new Date(endDate)
             - const eDayFormatted = eDate.toLocaleDateString('fr-FR')
