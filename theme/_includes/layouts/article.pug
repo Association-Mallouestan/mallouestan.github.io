@@ -13,7 +13,7 @@ block content
     style=tagHue !== undefined ? `--tag-hue: ${tagHue}` : null
   )
     header.article-header.shell--narrow
-      a.back-link(
+      a.back-link.no-print(
         href!=helpers.withBase("/ressources/", site.basePath)
         aria-label="Retour à toutes les ressources"
       )
@@ -45,7 +45,7 @@ block content
 
     if folderData.length
       - const hasMultipleFolders = folderData.length > 1
-      section.course-playlist.shell--narrow(
+      section.no-print.course-playlist.shell--narrow(
         aria-labelledby=hasMultipleFolders ? "course-playlist-heading" : `folder-heading-${folderData[0].slug}`
         data-folder-playlist
         data-storage-key="fieldnotes:last-folder"
@@ -143,7 +143,50 @@ block content
                     | Suivante 
                     span(aria-hidden="true") →
 
-    footer.article-footer.shell--narrow
+
+    section.print-only.mallouestan-endpage(aria-label="À propos du Mallouestan")
+      .mallouestan-endpage__inner
+        header.mallouestan-endpage__header
+          img.mallouestan-endpage__logo(
+            src="/assets/images/logo-mallouestan.png"
+            alt="Logo du Mallouestan"
+          )
+          .mallouestan-endpage__heading-group
+            p.mallouestan-endpage__eyebrow Lieu de vie collectif · Communauté de subsistance
+            h2.mallouestan-endpage__title Le Mallouestan
+
+        .mallouestan-endpage__lead
+          p
+            | Lieu de vie collectif à Souleuvre-en-Bocage, Le Mallouestan explore et fait
+            | vivre des alternatives concrètes, horizontales et écologiques, loin des
+            | automatismes de la culture dominante.
+
+        .mallouestan-endpage__columns
+          p
+            | Nous cherchons à déconstruire nos habitudes, expérimenter, apprendre et
+            | transmettre des pratiques viables et désirables—du travail manuel et des
+            | chantiers participatifs jusqu’aux temps d’échange et de partage.
+          p
+            | Nos ateliers, chantiers et rencontres sont ouverts à toutes et tous, et
+            | nous accueillons les personnes curieuses de découvrir notre fonctionnement
+            | et la vie du collectif.
+
+        dl.mallouestan-endpage__details
+          .mallouestan-endpage__detail
+            dt Lieu
+            dd Souleuvre-en-Bocage (14350)
+          .mallouestan-endpage__detail
+            dt Ancrage
+            dd Subsistance écoféministe
+          .mallouestan-endpage__detail
+            dt Rencontres
+            dd Chantiers &amp; événements prix libre
+          .mallouestan-endpage__detail
+            dt En ligne
+            dd mallouestan.org
+
+
+    footer.article-footer.no-print.shell--narrow
       a.back-link(
         href!=helpers.withBase("/ressources/", site.basePath)
         aria-label="Voir plus de ressources"

@@ -208,7 +208,7 @@ html(lang="fr")
             span
             span
             span
-        nav#primary-navigation.site-nav(aria-label="Navigation principale")
+        nav#primary-navigation.site-nav.no-print(aria-label="Navigation principale")
           each item, index in navigation.items
             if item.submenu
               - const submenuId = `nav-submenu-${index}`
@@ -247,7 +247,7 @@ html(lang="fr")
       block content
         != content
 
-    footer.site-footer(role="contentinfo")
+    footer.no-print.site-footer(role="contentinfo")
       .shell.footer-inner
         a.brand(
           href!= helpers.withBase("/", site.basePath)
