@@ -1528,6 +1528,10 @@ body.menu-open {
   display: none;
 }
 
+.print-only {
+  display: none;
+}
+
 h1 {
   string-set: chapter-title content() !important;
 }
@@ -1564,7 +1568,6 @@ h1 {
     }
   }
   @page :first {
-    counter-reset: page 0;
     @bottom-right {
       content: none;
     }
