@@ -76,7 +76,7 @@ block content
                   target=externalTarget
                   rel=externalRel
                   aria-label=(isExternal ? `${articleTitle}${externalNotice}` : undefined)
-                )= articleTitle
+                )!= articleTitle
               p.post-author(id=cardAuthorId)= article.data.author || "Le collectif du Mallouestan"
               a.text-link(
                 href!=helpers.withBase(articleUrl, site.basePath)

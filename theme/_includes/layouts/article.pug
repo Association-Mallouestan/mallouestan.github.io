@@ -20,7 +20,7 @@ block content
         span(aria-hidden="true") ←
         |  Toutes les ressources
       p.eyebrow Ressources
-      h1#article-page-title= articleTitle
+      h1#article-page-title!= articleTitle
       if tagLinks.length
         nav.article-tags(aria-labelledby="article-tags-heading")
           span#article-tags-heading.article-tags-label Thèmes
