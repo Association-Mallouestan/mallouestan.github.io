@@ -1,8 +1,32 @@
-- const events = (collections.eventsPost || []).slice(0, Number(count || 3))
-- const sectionHeadingId = "upcoming-events-title"
-- const descriptionId = (typeof description !== "undefined" && description) ? "upcoming-events-description" : null
-- const trackId = "upcoming-events-track"
-- const sectionLabel = (typeof title !== "undefined" && title) ? title : "Rencontres à venir"
+-
+  const rawFilter = (typeof locals !== "undefined" && locals["by-tag"] !== undefined)
+    ? locals["by-tag"]
+    : (typeof byTag !== "undefined" ? byTag : null)
+
+  const filterTags = rawFilter
+    ? (Array.isArray(rawFilter) ? rawFilter : String(rawFilter).split(","))
+        .map(t => t.trim().toLowerCase())
+        .filter(Boolean)
+    : []
+
+  const allEvents = collections.eventsPost || []
+  const filteredEvents = filterTags.length
+    ? allEvents.filter(event => {
+        const rawTags = event && event.data ? event.data.tags : null
+        if (!rawTags) return false
+        const eventTags = (Array.isArray(rawTags) ? rawTags : [rawTags])
+          .map(t => String(t).trim().toLowerCase())
+        return filterTags.some(tag => eventTags.includes(tag))
+      })
+    : allEvents
+
+  const events = filteredEvents.slice(0, Number(count || 3))
+
+  const idSuffix = filterTags.length ? `-${filterTags.join("-").replace(/[^a-z0-9-]/g, "")}` : ""
+  const sectionHeadingId = `upcoming-events-title${idSuffix}`
+  const descriptionId = (typeof description !== "undefined" && description) ? `upcoming-events-description${idSuffix}` : null
+  const trackId = `upcoming-events-track${idSuffix}`
+  const sectionLabel = (typeof title !== "undefined" && title) ? title : "Rencontres à venir"
 
 section.upcoming-events.shell(
   aria-labelledby=sectionHeadingId
@@ -12,7 +36,7 @@ section.upcoming-events.shell(
     div
       if typeof eyebrow !== "undefined" && eyebrow
         p.eyebrow= eyebrow
-      h2#upcoming-events-title= sectionLabel
+      h2(id=sectionHeadingId)= sectionLabel
       if descriptionId
         p.upcoming-events-description(id=descriptionId)= description
     if typeof linkText !== "undefined" && linkText
@@ -62,20 +86,21 @@ section.upcoming-events.shell(
         tabindex="0"
       )
         each event, index in events
-          - const eventTitle = event.data.title || event.fileSlug.replace(/-/g, " ")
-          - const start = event.data.startDate ? new Date(event.data.startDate) : null
-          - const validStart = start && !Number.isNaN(start.getTime()) ? start : null
-          - const eventTime = event.data.startTime ? ` à ${event.data.startTime}` : ""
-          - const formattedDate = validStart ? `${validStart.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })}${eventTime}` : null
-          - const eventDateTime = event.data.startTime ? `${event.data.startDate}T${event.data.startTime}` : event.data.startDate
-          - const coverPicture = event.data["cover-picture"]
-          - const isExternal = Boolean(event.data["external-url"])
-          - const eventUrl = event.data["external-url"] || event.url
-          - const externalTarget = isExternal ? "_blank" : null
-          - const externalRel = isExternal ? "noopener noreferrer" : null
-          - const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
-          - const cardTitleId = `upcoming-event-title-${event.fileSlug || index}`
-          - const cardDateId = formattedDate ? `upcoming-event-date-${event.fileSlug || index}` : null
+          -
+            const eventTitle = event.data.title || event.fileSlug.replace(/-/g, " ")
+            const start = event.data.startDate ? new Date(event.data.startDate) : null
+            const validStart = start && !Number.isNaN(start.getTime()) ? start : null
+            const eventTime = event.data.startTime ? ` à ${event.data.startTime}` : ""
+            const formattedDate = validStart ? `${validStart.toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })}${eventTime}` : null
+            const eventDateTime = event.data.startTime ? `${event.data.startDate}T${event.data.startTime}` : event.data.startDate
+            const coverPicture = event.data["cover-picture"]
+            const isExternal = Boolean(event.data["external-url"])
+            const eventUrl = event.data["external-url"] || event.url
+            const externalTarget = isExternal ? "_blank" : null
+            const externalRel = isExternal ? "noopener noreferrer" : null
+            const externalNotice = isExternal ? " (s’ouvre dans un nouvel onglet)" : ""
+            const cardTitleId = `upcoming-event-title${idSuffix}-${event.fileSlug || index}`
+            const cardDateId = formattedDate ? `upcoming-event-date${idSuffix}-${event.fileSlug || index}` : null
 
           article.event-card(
             role="listitem"
