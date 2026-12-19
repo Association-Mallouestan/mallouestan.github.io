@@ -9,6 +9,7 @@ precache:
   - /assets/theme/js/ont-graph.js
   - /assets/theme/js/contact-form.js
   - /assets/theme/js/folder-playlist.js
+  - /assets/theme/js/grid-list.js
   - /assets/theme/js/save-the-date.js
   - /assets/theme/js/tabs.js
   - /assets/front/register-service-worker.js

@@ -1899,6 +1899,10 @@ h1 {
     padding: 30px 26px 34px;
   }
 }
+.grid-list a {
+  color: whitesmoke;
+}
+
 .home-hero {
   display: grid;
   min-height: 450px;

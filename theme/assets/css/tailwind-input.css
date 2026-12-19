@@ -1,3 +1,4 @@
 @import "tailwindcss";
 
 @source "../../theme/**/*.{pug,md,html,njk,js}";
+@source "/theme/**/*.{pug,md,html,njk,js}";
