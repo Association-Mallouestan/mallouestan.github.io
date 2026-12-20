@@ -1,0 +1,221 @@
+# ==========================
+# Construction
+# ==========================
+  - title: Outils et techniques démocratiques
+    id: outils-démocratique
+    theme: Construction
+    days: 2
+    level: Découverte
+    image: /assets/images/activities/designing.jpg
+    summary: Combustion vive, inertie thermique et maçonnerie réfractaire.
+    description: Cinq jours pour maîtriser les principes physiques de la double combustion
+      et du stockage thermique en briques réfractaires, dimensionner un foyer adapté
+      à votre habitat et monter un prototype à blanc.
+    highlights:
+    - Calculs thermiques simplifiés
+    - Montage à blanc d’un cœur
+    - Plans open-source fournis
+
+  - title: Froissartage
+    id: froissartage
+    theme: Construction
+    days: 2
+    level: Découverte
+    image: /assets/images/activities/froissartage.jpg
+    summary: Combustion vive, inertie thermique et maçonnerie réfractaire.
+    description: Cinq jours pour maîtriser les principes physiques de la double combustion
+      et du stockage thermique en briques réfractaires, dimensionner un foyer adapté
+      à votre habitat et monter un prototype à blanc.
+    highlights:
+    - Calculs thermiques simplifiés
+    - Montage à blanc d’un cœur
+    - Plans open-source fournis
+
+# ==========================
+# Corps et soins
+# ==========================
+  - title: Stage de danse
+    id: danse
+    theme: Danse
+    days: 2
+    level: Découverte
+    image: /assets/images/activities/group-dancing.jpg
+    summary: Combustion vive, inertie thermique et maçonnerie réfractaire.
+    description: Cinq jours pour maîtriser les principes physiques de la double combustion
+      et du stockage thermique en briques réfractaires, dimensionner un foyer adapté
+      à votre habitat et monter un prototype à blanc.
+    highlights:
+    - Calculs thermiques simplifiés
+    - Montage à blanc d’un cœur
+    - Plans open-source fournis
+
+  - title: Prévention des blessures et résilience physique
+    id: pbrp
+    theme: Soin et corps
+    days: 2
+    level: Découverte
+    image: /assets/images/activities/group-course-alt.jpg
+    summary: Prends les bons reflexes et soin de ton corps
+    description: Le travail physique nécéssite une vigillance particulière sur les postures, la solicitations des muscles et articulations. Lors de cette formations viens apprends des bases anatomiques, des exercices de renforcement musculaires ainsi que des étirements pour permetre de faire de l'effort en prenant soins les uns des autres.  
+    highlights:
+    - Soin
+    - Exercices concrets
+    - Accessibles
+
+# ==========================
+# Subsistance
+# ==========================
+  - title: Cordes et noeuds
+    theme: Outils et autonomie
+    id: cordes-noeuds
+    days: 2
+    level: Découverte
+    image: /assets/images/technique/bindcraft/mouflage.png
+    summary: Consentement, rôles tournants et animation de réunions vivantes.
+    description: 'Comment décider ensemble sans s’épuiser ? Ce stage alterne mises en
+      situation réelles et outils concrets issus de la sociocratie : gestion des objections,
+      élections sans candidat et structuration d’ordres du jour clairs.'
+    highlights:
+    - Cas pratiques amenés par le groupe
+    - Livret d’animation inclus
+    - Adapté aux collectifs & assos
+
+  - title: Fauchage & (s)cie
+    id: fauchage
+    theme: Outils et autonomie
+    days: 2
+    level: Découverte
+    image: /assets/images/activities/scything.jpg
+    summary: Combustion vive, inertie thermique et maçonnerie réfractaire.
+    description: Cinq jours pour maîtriser les principes physiques de la double combustion
+      et du stockage thermique en briques réfractaires, dimensionner un foyer adapté
+      à votre habitat et monter un prototype à blanc.
+    highlights:
+    - Calculs thermiques simplifiés
+    - Montage à blanc d’un cœur
+    - Plans open-source fournis
+
+  - title: Initiation à l'aiguisage d'outils 
+    id: aiguisage
+    theme: Outils et autonomie
+    days: 2
+    level: Avancé
+    image: /assets/images/activities/toolcare.jpg
+    summary: Combustion vive, inertie thermique et maçonnerie réfractaire.
+    description: Cinq jours pour maîtriser les principes physiques de la double combustion
+      et du stockage thermique en briques réfractaires, dimensionner un foyer adapté
+      à votre habitat et monter un prototype à blanc.
+    highlights:
+    - Calculs thermiques simplifiés
+    - Montage à blanc d’un cœur
+    - Plans open-source fournis
+
+  - title: Bois de chauffe
+    id: bois-de-chauffe
+    theme: Outils et autonomie
+    days: 3
+    level: Découverte
+    image: /assets/images/technique/arbres-bois/buche.svg
+    summary: Reconnaître sa terre, formuler un corps d’enduit et lisser.
+    description: 'De l’analyse de la terre locale jusqu’à la couche de finition talochée
+      : apprenez à doser sable, fibres végétales et argile pour réguler l’hygrométrie
+      et embellir vos murs intérieurs sur supports variés.'
+    highlights:
+    - Chantier-école réel
+    - Tests de terre reproductibles chez soi
+    - Repas partagés le midi
+
+  - title: Vannerie
+    id: bois-de-chauffe
+    theme: Outils et autonomie
+    days: 3
+    level: Découverte
+    image: /assets/images/activities/basket-making.jpg
+    summary: Reconnaître sa terre, formuler un corps d’enduit et lisser.
+    description: 'De l’analyse de la terre locale jusqu’à la couche de finition talochée
+      : apprenez à doser sable, fibres végétales et argile pour réguler l’hygrométrie
+      et embellir vos murs intérieurs sur supports variés.'
+    highlights:
+    - Chantier-école réel
+    - Tests de terre reproductibles chez soi
+    - Repas partagés le midi
+
+# ==========================
+# Charpente et toiture
+# ==========================
+  - title: Découverte de la charpente traditionnelle
+    theme: Charpente
+    id: charpente-traditionnelle
+    days: 4
+    level: Découverte
+    image: /assets/images/activities/carpentry.jpg
+    summary: Assemblages tenon-mortaise, comprendre la structure et taille au ciseau. 
+    description: Découvrez les gestes fondamentaux de la charpente bois. Comprendre le role d'un charpentiers, les pièces d'une charpente ainsi que les d’assemblages traditionnels (tenon-mortaise, embrèvement) à la main. Nous réaliserons ensemble des pièce de charpente et réaliserons une oeuvre collectivement.
+    highlights:
+    - Accessible à tous et toutes
+    - Théorie et pratique
+    - Prix libre et conscient
+
+  - title: Découverte du chaume
+    theme: Charpente
+    id: charpente-traditionnelle
+    days: 4
+    level: Découverte
+    image: /assets/images/activities/thatching.jpg
+    summary: Assemblages tenon-mortaise, comprendre la structure et taille au ciseau. 
+    description: Découvrez les gestes fondamentaux de la charpente bois. Comprendre le role d'un charpentiers, les pièces d'une charpente ainsi que les d’assemblages traditionnels (tenon-mortaise, embrèvement) à la main. Nous réaliserons ensemble des pièce de charpente et réaliserons une oeuvre collectivement.
+    highlights:
+    - Accessible à tous et toutes
+    - Théorie et pratique
+    - Prix libre et conscient
+
+# ==========================
+# Fruticulture
+# ==========================
+  - title: Taille de fruitiers
+    id: taille-fruitiers
+    theme: Fruticulture
+    days: 2
+    level: Découverte
+    image: /assets/images/activities/course-outdoors.jpg
+    summary: Médiation, écoute active et cercles restauratifs.
+    description: Les désaccords sont inévitables dans un lieu de vie ou un projet commun.
+      Apprenez à poser un cadre sécurisant, reformuler les besoins sous-jacents et mettre
+      en place un système d’écoute mutuelle avant que les tensions ne se cristallisent.
+    highlights:
+    - Jeux de rôle guidés
+    - Outils de cercle restauratif
+    - Groupe limité à 12 personnes
+
+  - title: Greffes et boutures
+    id: greffes
+    theme: Fruticulture
+    days: 2
+    level: Découverte
+    image: /assets/images/plants/tree-blossom.jpg
+    summary: Combustion vive, inertie thermique et maçonnerie réfractaire.
+    description: Cinq jours pour maîtriser les principes physiques de la double combustion
+      et du stockage thermique en briques réfractaires, dimensionner un foyer adapté
+      à votre habitat et monter un prototype à blanc.
+    highlights:
+    - Calculs thermiques simplifiés
+    - Montage à blanc d’un cœur
+    - Plans open-source fournis
+
+# ==========================
+# Géopolitique sauvage
+# ==========================
+  - title: Au dessus de nos tete
+    id: taille-fruitiers
+    theme: Fruticulture
+    days: 2
+    level: Découverte
+    image: /assets/images/ressources/sauvage.jpg
+    summary: Médiation, écoute active et cercles restauratifs.
+    description: Les désaccords sont inévitables dans un lieu de vie ou un projet commun.
+      Apprenez à poser un cadre sécurisant, reformuler les besoins sous-jacents et mettre
+      en place un système d’écoute mutuelle avant que les tensions ne se cristallisent.
+    highlights:
+    - Jeux de rôle guidés
+    - Outils de cercle restauratif
+    - Groupe limité à 12 personnes
