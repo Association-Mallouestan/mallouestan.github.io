@@ -10,10 +10,10 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Calculs thermiques simplifiés
-    - Montage à blanc d’un cœur
-    - Plans open-source fournis
-
+      - C'est
+      - pour
+      - bientot
+      
   - title: Froissartage
     id: froissartage
     theme: Construction
@@ -23,9 +23,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Calculs thermiques simplifiés
-    - Montage à blanc d’un cœur
-    - Plans open-source fournis
+      - C'est
+      - pour
+      - bientot
 
 # ==========================
 # Corps et soins
@@ -39,9 +39,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Calculs thermiques simplifiés
-    - Montage à blanc d’un cœur
-    - Plans open-source fournis
+      - C'est
+      - pour
+      - bientot
 
   - title: Prévention des blessures et résilience physique
     id: pbrp
@@ -52,9 +52,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Soin
-    - Exercices concrets
-    - Accessibles
+      - C'est
+      - pour
+      - bientot
 
 # ==========================
 # Subsistance
@@ -68,9 +68,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Cas pratiques amenés par le groupe
-    - Livret d’animation inclus
-    - Adapté aux collectifs & assos
+      - C'est
+      - pour
+      - bientot
 
   - title: Fauchage & (s)cie
     id: fauchage
@@ -83,9 +83,9 @@
       et du stockage thermique en briques réfractaires, dimensionner un foyer adapté
       à votre habitat et monter un prototype à blanc.
     highlights:
-    - Calculs thermiques simplifiés
-    - Montage à blanc d’un cœur
-    - Plans open-source fournis
+      - C'est
+      - pour
+      - bientot
 
   - title: Initiation à l'aiguisage d'outils 
     id: aiguisage
@@ -96,9 +96,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Calculs thermiques simplifiés
-    - Montage à blanc d’un cœur
-    - Plans open-source fournis
+      - C'est
+      - pour
+      - bientot
 
   - title: Bois de chauffe
     id: bois-de-chauffe
@@ -109,10 +109,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Chantier-école réel
-    - Tests de terre reproductibles chez soi
-    - Repas partagés le midi
-
+      - C'est
+      - pour
+      - bientot
   - title: Vannerie
     id: bois-de-chauffe
     theme: Outils et autonomie
@@ -122,9 +121,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Chantier-école réel
-    - Tests de terre reproductibles chez soi
-    - Repas partagés le midi
+      - C'est
+      - pour
+      - bientot
 
 # ==========================
 # Charpente et toiture
@@ -138,10 +137,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Accessible à tous et toutes
-    - Théorie et pratique
-    - Prix libre et conscient
-
+      - C'est
+      - pour
+      - bientot
   - title: Découverte du chaume
     theme: Charpente
     id: charpente-traditionnelle
@@ -151,9 +149,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Accessible à tous et toutes
-    - Théorie et pratique
-    - Prix libre et conscient
+      - C'est
+      - pour
+      - bientot
 
 # ==========================
 # Fruticulture
@@ -167,10 +165,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Jeux de rôle guidés
-    - Outils de cercle restauratif
-    - Groupe limité à 12 personnes
-
+      - C'est
+      - pour
+      - bientot
   - title: Greffes et boutures
     id: greffes
     theme: Fruticulture
@@ -180,9 +177,9 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Calculs thermiques simplifiés
-    - Montage à blanc d’un cœur
-    - Plans open-source fournis
+      - C'est
+      - pour
+      - bientot
 
 # ==========================
 # Géopolitique sauvage
@@ -196,6 +193,6 @@
     summary: Cette page est encore en cours de construction.
     description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
     highlights:
-    - Jeux de rôle guidés
-    - Outils de cercle restauratif
-    - Groupe limité à 12 personnes
+      - C'est
+      - pour
+      - bientot
