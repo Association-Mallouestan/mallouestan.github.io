@@ -51,6 +51,14 @@ for (const imageName of referencedImages) {
   }
 }
 
+// "//assets/…" est une URL relative au protocole : le navigateur cherche l'hôte "assets".
+for (const markdownFile of markdownFiles) {
+  const markdown = await readFile(markdownFile, "utf8");
+  if (/(?:\(|["'\s])\/\/assets\//.test(markdown)) {
+    missing.push(`protocol-relative image URL (//assets/…): ${markdownFile}`);
+  }
+}
+
 if (basePath && referencedImages.size) {
   const imageNames = [...referencedImages].map((name) => name.replace(/[.*+?^$()|[\]\\]/g, "\\$&"));
   const rootImageUrl = new RegExp(`(?:^|[\\s,])\\/assets\\/images\\/(?:${imageNames.join("|")})(?=\\s|,|$)`, "gi");

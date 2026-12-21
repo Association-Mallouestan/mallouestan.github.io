@@ -39,7 +39,9 @@ export const embeddedImagesMetadataFile = path.join(
   googleDriveCacheDirectory,
   "embedded-images.json",
 );
-const baseUrl = configValue(await mainConfig(), "base-path");
+// Sans slash final : avec base-path "/", `${baseUrl}/assets` donnait "//assets",
+// une URL relative au protocole que le navigateur résout vers l'hôte "assets".
+const baseUrl = configValue(await mainConfig(), "base-path").replace(/\/+$/, "");
 
 const embeddedImagesMetadataVersion = 14;
 const responsiveImageWidths = Object.freeze([768, 1280]);
