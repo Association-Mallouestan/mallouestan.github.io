@@ -1,0 +1,145 @@
+//- Parameters:
+//-   title: String - Heading displayed above the carousel
+//-   steps: Array<Object> - List of step objects:
+//-     { label: 'Step 1', time: '10h', title: '...', description: '...', image: '...', alt: '...' }
+//-   options: Object (optional) - { eyebrow: 'Process', idPrefix: 'carousel' }
+
+- const eyebrow = options.eyebrow || 'Timeline'
+- const uid = options.idPrefix || `sc-${Math.random().toString(36).slice(2, 8)}`
+- const total = steps.length
+
+if total > 0
+  section.step-carousel.w-full.my-10(
+    id=uid
+    data-step-carousel
+    data-total=total
+    tabindex="0"
+    aria-roledescription="carousel"
+    aria-label=title
+  )
+    //- Top bar: Eyebrow + Title 
+    .mb-6(class="space-y-1.5")
+      p.eyebrow.m-0= eyebrow
+      h2.font-serif.text-3xl.font-normal.tracking-tight.m-0(
+        class="md:text-4xl text-[var(--ink)]"
+      )= title
+
+    //- Main card frame
+    .relative.overflow-hidden.rounded-xl.border(
+      style="background: var(--surface); border-color: var(--line);"
+      data-sc-stage
+    )
+      .sc-slides-track.relative.grid.grid-cols-1(class="lg:min-h-[26rem]")
+          each step, index in steps
+            .sc-slide-pair.grid.grid-cols-1(
+              id=`${uid}-slide-${index}`
+              class="lg:grid-cols-12"
+              data-sc-pair=index
+              style="grid-area: 1 / 1;"
+            )
+              //- Image viewport (7 cols on desktop)
+              .relative.overflow-hidden.aspect-video(
+                class="lg:col-span-7 lg:aspect-auto lg:min-h-[26rem]"
+                style="background: #e6e5dc;"
+              )
+                figure.sc-slide-media.m-0(
+                  id=`${uid}-media-${index}`
+                  data-sc-media=index
+                  class=(index === 0 ? 'is-active' : '')
+                  aria-hidden=(index === 0 ? 'false' : 'true')
+                )
+                  img.w-full.h-full.object-cover(
+                    src=step.image
+                    alt=step.alt || step.title || step.label
+                    loading=(index === 0 ? 'eager' : 'lazy')
+                  )
+
+                if index === 0
+                  .sc-media-badge.absolute.bottom-3.left-3.z-20.inline-flex.items-center.gap-2.rounded-full.text-xs.font-bold.tracking-wide.shadow-sm(
+                    class="sm:bottom-4 sm:left-4 px-3.5 py-1.5"
+                    style="background: var(--accent); color: var(--ink);"
+                  )
+                    span(data-sc-badge-label)= steps[0].label || ''
+                    if steps[0].time
+                      span.opacity-50 ·
+                      span(data-sc-badge-time)= steps[0].time
+
+              //- Content panel (5 cols on desktop)
+              .relative.flex.flex-col.justify-center.p-6(class="lg:col-span-5 md:p-10")
+                article.sc-slide-copy.w-full(
+                  role="tabpanel"
+                  data-sc-copy=index
+                  class=(index === 0 ? 'is-active' : '')
+                  aria-hidden=(index === 0 ? 'false' : 'true')
+                )
+                  .flex.flex-wrap.items-center.gap-2.mb-2
+                    if step.label
+                      span.inline-block.text-xs.font-bold.uppercase.tracking-widest(
+                        style="color: #53663e;"
+                      )= step.label
+                    if step.label && step.time
+                      span.text-xs(style="color: var(--line);") •
+                    if step.time
+                      span.inline-block.rounded-full.text-xs.font-semibold(
+                        class="px-2.5 py-0.5"
+                        style="background: var(--paper); color: var(--muted); border: 1px solid var(--line);"
+                      )= step.time
+
+                  if step.title
+                    h3.font-serif.text-2xl.font-normal.tracking-tight.leading-tight.m-0.mb-2(
+                      class="md:text-3xl"
+                      style="color: var(--ink);"
+                    )= step.title
+
+                  if step.description
+                    p.m-0.text-base.leading-relaxed(style="color: #424a43;")= step.description
+
+    //- Underneath card: Progress rail + Timeline pills + Counter & Arrow buttons
+    .mt-5
+      //- Animated progress rail
+      .w-full.overflow-hidden.rounded-full.mb-4(style="height: 3px; background: var(--line);")
+        .h-full.rounded-full.transition-transform.duration-500.ease-out.origin-left(
+          data-sc-progress
+          style=`background: var(--accent-deep); transform: scaleX(${1 / total});`
+        )
+
+      .flex.flex-col.gap-4(class="md:flex-row md:items-center md:justify-between")
+        //- Interactive timeline pills
+        .flex.items-center.gap-2.overflow-x-auto.pb-1.sc-no-scrollbar(role="tablist" aria-label="Steps")
+          each step, index in steps
+            button.sc-pill.shrink-0.inline-flex.items-center.gap-2.rounded-full.border.text-xs.font-semibold.transition-all.duration-200.cursor-pointer(
+              type="button"
+              role="tab"
+              data-sc-dot=index
+              aria-selected=(index === 0 ? 'true' : 'false')
+              aria-controls=`${uid}-slide-${index}`
+              class=`px-3.5 py-1.5 ${index === 0 ? 'is-active' : ''}`
+            )
+              if step.label
+                span= step.label
+              if step.time
+                span.opacity-65.font-normal= step.time
+
+        //- Counter + Arrow buttons
+        .flex.items-center.justify-end.gap-3.shrink-0
+          span.text-xs.font-semibold.tabular-nums(class="text-[var(--muted)]")
+            span(data-sc-current) 01
+            |  / 
+            span= String(total).padStart(2, '0')
+
+          .flex.items-center.gap-2
+            button.home-carousel-button(
+              type="button"
+              data-sc-prev
+              aria-label="Previous step"
+            )
+              svg.w-4.h-4(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round")
+                path(d="m15 18-6-6 6-6")
+
+            button.home-carousel-button(
+              type="button"
+              data-sc-next
+              aria-label="Next step"
+            )
+              svg.w-4.h-4(viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round")
+                path(d="m9 18 6-6-6-6")
