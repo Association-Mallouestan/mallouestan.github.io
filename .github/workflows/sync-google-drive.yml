@@ -106,14 +106,18 @@ jobs:
           cache-from: type=gha,scope=benchpress-builder
           cache-to: type=gha,mode=max,scope=benchpress-builder
 
+      - name: Install site style dependencies
+        run: npm ci --no-audit --no-fund
+
       - name: Generate static site
         run: |
-          mkdir -p _site
+          mkdir -p _site "$GITHUB_WORKSPACE/theme/node_modules"
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             --volume "$GITHUB_WORKSPACE/.cache/google-drive-build-content:/app/content:ro" \
             --volume "$GITHUB_WORKSPACE/config:/app/config:ro" \
-            --volume "$GITHUB_WORKSPACE/theme:/app/theme" \
+            --volume "$GITHUB_WORKSPACE/theme:/app/theme:ro" \
+            --volume "$GITHUB_WORKSPACE/node_modules:/app/theme/node_modules:ro" \
             --volume "$GITHUB_WORKSPACE/_site:/app/_site" \
             benchpress-pages-builder npm run build
 

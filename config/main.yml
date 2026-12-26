@@ -10,10 +10,10 @@ styles:
   type: scss
   pipelines:
     - name: tailwind
-      input: theme/assets/css/tailwind-input.css
+      input: theme/styles/tailwind.css
       output: tailwind.css
-      build: npx @tailwindcss/cli -i {input} -o {output} --minify
-      watch: npx @tailwindcss/cli -i {input} -o {output} --watch
+      build: tailwindcss -i {input} -o {output} --minify
+      watch: tailwindcss -i {input} -o {output} --watch
 
 front-caching: 
   # Cache prefix for all cached URLs. 

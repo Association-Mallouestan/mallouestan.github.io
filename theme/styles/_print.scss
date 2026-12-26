@@ -1,0 +1,349 @@
+/* Print-only visibility guard on screen */
+.print-only {
+  display: none;
+}
+
+/* Capture the article/page title for Paged Media running headers */
+h1 {
+  string-set: chapter-title content() !important;
+}
+
+@media print {
+  /* Page box & running headers/footers */
+  @page {
+    margin: 0.75in;
+
+    @top-left {
+      content: string(chapter-title);
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding-bottom: 0.35rem;
+      vertical-align: bottom;
+    }
+
+    @bottom-right {
+      content: "Le Mallouestan · " counter(page) " / " counter(pages);
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.6875rem;
+      font-variant-numeric: tabular-nums;
+      vertical-align: top;
+    }
+  }
+
+  @page :first {
+    @top-left {
+      content: none;
+    }
+
+    @bottom-right {
+      content: none;
+    }
+  }
+
+  @page :last {
+    @top-left {
+      content: none;
+    }
+
+    @bottom-right {
+      content: none;
+    }
+  }
+
+  /* Visibility & chrome cleanup */
+  .no-print,
+  .site-header,
+  .site-footer,
+  .site-loader,
+  .article-image-viewer,
+  .footnote-connectors {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  /* Print typography & paper baseline */
+  html {
+    font-size: clamp(11px, 0.85rem, 13px);
+  }
+
+  body {
+    background: #fff !important;
+    color: var(--ink) !important;
+    line-height: 1.55;
+  }
+
+  main {
+    box-decoration-break: clone;
+  }
+
+  .shell,
+  .shell--narrow {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  /* Article cover page & body separation */
+  .article-page {
+    padding-block: 0;
+  }
+
+  .article-page.has-tag-hue .article-header {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .article-header {
+    padding-bottom: 1.5rem;
+  }
+
+  .article-cover {
+    max-height: 45vh;
+    margin-bottom: 1.5rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .article-content {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* Pagination hygiene */
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+    hyphens: none;
+  }
+
+  figure,
+  blockquote,
+  pre,
+  table,
+  tr,
+  img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Reset scrollable screen tables for full-width printing */
+  .article-content table {
+    display: table;
+    width: 100%;
+    overflow: visible;
+    border-collapse: collapse;
+  }
+
+  .article-content thead {
+    display: table-header-group;
+  }
+
+  .article-content th,
+  .article-content td {
+    white-space: normal;
+    border-bottom: 1px solid var(--line);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+  }
+
+  /* Constrain content images cleanly on printed pages */
+  .article-content img {
+    max-height: 45vh;
+    width: auto;
+    margin-inline: auto;
+    object-fit: contain;
+  }
+
+  /* Always render footnotes as a classic list in print, never margin sidenotes */
+  .has-margin-footnotes .footnotes {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .has-margin-footnotes .footnotes-sep {
+    display: block;
+  }
+
+  .has-margin-footnotes .footnotes-list {
+    padding-left: 1.25rem;
+    list-style: decimal;
+  }
+
+  .has-margin-footnotes .footnote-item {
+    position: static;
+    width: auto;
+    margin-bottom: 0.5rem;
+    padding: 0 0 0 0.25rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  .page-content.has-margin-footnotes > p,
+  .page-content.has-margin-footnotes > h1,
+  .page-content.has-margin-footnotes > h2,
+  .page-content.has-margin-footnotes > h3,
+  .page-content.has-margin-footnotes > h4,
+  .page-content.has-margin-footnotes > h5,
+  .page-content.has-margin-footnotes > h6,
+  .page-content.has-margin-footnotes > ul,
+  .page-content.has-margin-footnotes > ol,
+  .page-content.has-margin-footnotes > blockquote,
+  .page-content.has-margin-footnotes > pre {
+    max-width: none;
+  }
+
+  .footnote-backref {
+    display: none;
+  }
+}
+
+/* Dedicated print endpage (back cover / colophon) */
+@media print {
+  .mallouestan-endpage {
+    display: block;
+    break-before: page;
+    page-break-before: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding-block: 1.5rem;
+    color: var(--ink);
+    font-family: var(--sans);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .mallouestan-endpage__inner {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: 2.5rem;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: 0.25rem;
+  }
+
+  .mallouestan-endpage__header {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mallouestan-endpage__logo {
+    flex: 0 0 auto;
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: cover;
+    border-radius: 0.375rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+
+  .mallouestan-endpage__heading-group {
+    min-width: 0;
+  }
+
+  .mallouestan-endpage__eyebrow {
+    margin: 0 0 0.35rem;
+    color: var(--muted);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: left;
+    hyphens: none;
+  }
+
+  .mallouestan-endpage__title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 2rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    text-align: left;
+    hyphens: none;
+  }
+
+  .mallouestan-endpage__lead {
+    margin-top: 1.75rem;
+  }
+
+  .mallouestan-endpage__lead p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: -0.015em;
+    text-align: left;
+    hyphens: none;
+  }
+
+  .mallouestan-endpage__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .mallouestan-endpage__columns p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    text-align: left;
+    hyphens: none;
+  }
+
+  .mallouestan-endpage__details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .mallouestan-endpage__detail {
+    min-width: 0;
+    padding-left: 0.625rem;
+    border-left: 2px solid var(--accent-deep);
+  }
+
+  .mallouestan-endpage__detail dt {
+    color: var(--muted);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .mallouestan-endpage__detail dd {
+    margin: 0.25rem 0 0;
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}

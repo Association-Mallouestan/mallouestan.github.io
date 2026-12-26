@@ -5,5 +5,6 @@ docker run --rm --user "$(id -u):$(id -g)" \
   -v "$PWD/content:/app/content:Z" \
   -v "$PWD/config:/app/config:Z" \
   -v "$PWD/theme:/app/theme":Z \
+  -v "$PWD/node_modules:/app/theme/node_modules:ro,Z" \
   -v "$PWD/_site:/app/_site":Z \
   benchpress
