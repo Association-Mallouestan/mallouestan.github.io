@@ -6,6 +6,15 @@ site-url: "https://www.mallouestan.org/"
   # Path is relative to content folder
   path: /404.md
 
+styles:
+  type: scss
+  pipelines:
+    - name: tailwind
+      input: theme/assets/css/tailwind-input.css
+      output: tailwind.css
+      build: npx @tailwindcss/cli -i {input} -o {output} --minify
+      watch: npx @tailwindcss/cli -i {input} -o {output} --watch
+
 front-caching: 
   # Cache prefix for all cached URLs. 
   cache-prefix: mallouestan-site-
