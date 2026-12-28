@@ -1,5 +1,3 @@
-# Domain: publishing.
-# Imports Google Docs content, builds the static site, then deploys Pages.
 name: Publish Google Drive content to GitHub Pages
 
 on:
@@ -9,9 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
-  pages: write
+  contents: read
 
 concurrency:
   group: google-drive-sync-${{ github.ref }}
@@ -21,11 +17,62 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout site repository
         uses: actions/checkout@v6
 
-      - name: Install image encoder
-        run: sudo apt-get update && sudo apt-get install --yes webp
+      - name: Checkout Benchpress build sources
+        uses: actions/checkout@v6
+        with:
+          repository: Association-Mallouestan/benchpress
+          ref: main
+          path: benchpress-builder
+          token: ${{ secrets.BENCHPRESS_REPOSITORY_TOKEN || github.token }}
+
+      - name: Get Benchpress commit SHA
+        id: benchpress-sha
+        run: echo "sha=$(git -C benchpress-builder rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache compiled Benchpress Docker image
+        id: benchpress-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/benchpress-cache/benchpress-pages-builder.tar
+          key: benchpress-img-${{ runner.os }}-${{ steps.benchpress-sha.outputs.sha }}
+
+      - name: Load cached Benchpress image
+        if: steps.benchpress-cache.outputs.cache-hit == 'true'
+        run: docker load --input /tmp/benchpress-cache/benchpress-pages-builder.tar
+
+      - name: Set up Docker Buildx
+        if: steps.benchpress-cache.outputs.cache-hit != 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Prepare Docker image cache directory
+        if: steps.benchpress-cache.outputs.cache-hit != 'true'
+        run: mkdir -p /tmp/benchpress-cache
+
+      - name: Build and archive Benchpress image
+        if: steps.benchpress-cache.outputs.cache-hit != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: benchpress-builder
+          tags: benchpress-pages-builder
+          outputs: type=docker,dest=/tmp/benchpress-cache/benchpress-pages-builder.tar
+          cache-from: type=gha,scope=benchpress-builder
+          cache-to: type=gha,mode=max,scope=benchpress-builder
+
+      - name: Load newly built Benchpress image
+        if: steps.benchpress-cache.outputs.cache-hit != 'true'
+        run: docker load --input /tmp/benchpress-cache/benchpress-pages-builder.tar
+
+      - name: Set up Node.js with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install site style dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Read connector settings
         id: connectors
@@ -42,6 +89,13 @@ jobs:
             echo "See .github/GOOGLE_DRIVE_SETUP.md before running this workflow."
             exit 1
           fi
+
+      - name: Install image encoder (cached apt)
+        if: steps.connectors.outputs.google_drive == 'true'
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: webp
+          version: 1.0
 
       - name: Setup rclone
         if: steps.connectors.outputs.google_drive == 'true'
@@ -86,29 +140,6 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      - name: Checkout Benchpress build sources
-        uses: actions/checkout@v6
-        with:
-          repository: Association-Mallouestan/benchpress
-          ref: main
-          path: benchpress-builder
-          token: ${{ secrets.BENCHPRESS_REPOSITORY_TOKEN || github.token }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build cached Benchpress image
-        uses: docker/build-push-action@v6
-        with:
-          context: benchpress-builder
-          load: true
-          tags: benchpress-pages-builder
-          cache-from: type=gha,scope=benchpress-builder
-          cache-to: type=gha,mode=max,scope=benchpress-builder
-
-      - name: Install site style dependencies
-        run: npm ci --no-audit --no-fund
-
       - name: Generate static site
         run: |
           mkdir -p _site "$GITHUB_WORKSPACE/theme/node_modules"
@@ -132,12 +163,13 @@ jobs:
   deploy:
     needs: publish
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
