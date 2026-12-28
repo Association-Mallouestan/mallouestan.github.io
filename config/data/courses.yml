@@ -1,198 +1,199 @@
 # ==========================
 # Construction
 # ==========================
-  - title: Outils et techniques démocratiques
-    id: outils-démocratique
-    theme: Construction
-    days: 2
-    level: Découverte
-    image: /assets/images/activities/designing.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Outils et techniques démocratiques
+  id: outils-democratiques
+  theme: Construction
+  days: 2
+  level: Découverte
+  image: /assets/images/activities/designing.jpg
+  summary: Apprends à construire et utiliser des outils qui ne nécessitent ni l'industrie ni de hautes études.
+  description: Construis différents outils sur deux jours et mets-les à l'épreuve en apprenant à les utiliser. Ce sera l'occasion d'apprendre en faisant à utiliser fil à 13 nœuds, maillet, ciseaux, fil à plomb, niveau à fil, etc.
+  highlights:
+    - Apprendre en faisant
+    - Repars avec des outils
+    - Contre l'industrie
       
-  - title: Froissartage
-    id: froissartage
-    theme: Construction
-    days: 2
-    level: Découverte
-    image: /assets/images/activities/froissartage.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Froissartage
+  id: froissartage
+  theme: Construction
+  days: 2
+  level: Découverte
+  image: /assets/images/activities/froissartage.jpg
+  summary: Apprends à construire sans clou ni vis des objets utilisés au quotidien.
+  description: Apprends entre autres à fabriquer un banc, une table et un établi basique. Le froissartage est une méthode utilisée dans le scoutisme mais qui au final reprend un savoir-faire paysan et artisanal de longue date. Ces méthodes de construction permettent de construire le mobilier, les structures et le b.a.-ba d'un espace de vie permettant de s'autonomiser en camping, chez soi et dans des contextes de solidarité.
+  highlights:
+    - Subsistance
+    - Autonomie
+    - Contre l'industrie
 
 # ==========================
 # Corps et soins
 # ==========================
-  - title: Stage de danse
-    id: danse
-    theme: Danse
-    days: 2
-    level: Découverte
-    image: /assets/images/activities/group-dancing.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Stage de danse
+  id: danse
+  theme: Danse
+  days: 2
+  level: Découverte
+  image: /assets/images/activities/group-dancing.jpg
+  summary: Découvre la danse au travers d'un stage pour tous niveaux.
+  description: Viens explorer le rythme, l'écoute de soi et des autres et le plaisir de danser en groupe sur deux jours. Aucune expérience n'est nécessaire pour participer : l'objectif est de retrouver de l'aisance dans son corps, de partager un moment convivial et de prendre du plaisir en danssant.
+  highlights:
+    - Mouvement
+    - Lien social
+    - Corps et soin
 
-  - title: Prévention des blessures et résilience physique
-    id: pbrp
-    theme: Soin et corps
-    days: 2
-    level: Découverte
-    image: /assets/images/activities/group-course-alt.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Prévention des blessures et résilience physique
+  id: pbrp
+  theme: Soin et corps
+  days: 2
+  level: Découverte
+  image: /assets/images/activities/group-course-alt.jpg
+  summary: Apprends à écouter ton corps, prévenir les douleurs, comprendre les blessures et renforcer ton endurance au quotidien.
+  description: Sur deux jours, découvre des bases pratiques pour mieux comprendre tes articulations, tes postures et tes limites physiques lors des travaux manuels ou agricoles. Tu repartiras avec des routines simples de mobilité, de récupération et de renforcement pour durer dans l'effort sans te blesser.
+  highlights:
+    - Autonomie corporelle
+    - Prévention
+    - Soin et corps
 
 # ==========================
 # Subsistance
 # ==========================
-  - title: Cordes et noeuds
-    theme: Outils et autonomie
-    id: cordes-noeuds
-    days: 2
-    level: Découverte
-    image: /assets/images/technique/bindcraft/poulie3d.png
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Cordes et nœuds
+  theme: Outils et autonomie
+  id: cordes-noeuds
+  days: 2
+  level: Découverte
+  image: /assets/images/technique/bindcraft/poulie3d.png
+  summary: Découvre l'utilisation de nœuds, poulies et leviers pour ajouter une nouvelle corde à ton arc.
+  description: Tu apprendras huit nœuds et les bases nécessaires pour attacher, fixer et relier des objets ensemble. Tu verras également comment utiliser des poulies, mouflages et treuils pour déplacer des charges importantes en sécurité.
+  highlights:
+    - Subsistance
+    - Construction
+    - Contre l'industrie
 
-  - title: Fauchage & (s)cie
-    id: fauchage
-    theme: Outils et autonomie
-    days: 2
-    level: Découverte
-    image: /assets/images/activities/scything.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-      et du stockage thermique en briques réfractaires, dimensionner un foyer adapté
-      à votre habitat et monter un prototype à blanc.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Fauchage & (s)cie
+  id: fauchage
+  theme: Outils et autonomie
+  days: 2
+  level: Découverte
+  image: /assets/images/activities/scything.jpg
+  summary: Apprends à faucher à la main, entretenir ta faux et gérer l'herbe sans moteur ni bruit.
+  description: Découvre le geste du fauchage manuel, le réglage de la faux, le battage de la lame et son aiguisage sur le terrain. Tu verras aussi comment valoriser l'herbe coupée pour le paillage, le compost ou le foin, le tout dans le calme et sans dépendre du carburant.
+  highlights:
+    - Subsistance
+    - Autonomie
+    - Contre l'industrie
 
-  - title: Initiation à l'aiguisage d'outils 
-    id: aiguisage
-    theme: Outils et autonomie
-    days: 2
-    level: Avancé
-    image: /assets/images/activities/toolcare.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Initiation à l'aiguisage d'outils
+  id: aiguisage
+  theme: Outils et autonomie
+  days: 2
+  level: Avancé
+  image: /assets/images/activities/toolcare.jpg
+  summary: Découvre les bases de l'aiguisage et la restauration de fers d'outils.
+  description: Apprends à aiguiser ton couteau, ciseau à bois, ta serpe, ta hache, ta houe. Tu pourras restaurer des vieux outils en ta possession ou travailler sur les nôtres. Tu comprendras comment et pourquoi choisir certaines formes de biseau ou de formes de fers d'outils ainsi que les différents enjeux des variations entre les outils.
+  highlights:
+    - Soin des outils
+    - Subsistance
+    - Autonomie
 
-  - title: Bois de chauffe
-    id: bois-de-chauffe
-    theme: Outils et autonomie
-    days: 3
-    level: Découverte
-    image: /assets/images/technique/arbres-bois/buche.svg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
-  - title: Vannerie
-    id: bois-de-chauffe
-    theme: Outils et autonomie
-    days: 3
-    level: Découverte
-    image: /assets/images/activities/basket-making.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Bois de chauffe
+  id: bois-de-chauffe
+  theme: Outils et autonomie
+  days: 2
+  level: Découverte
+  image: /assets/images/technique/arbres-bois/buche.svg
+  summary: Apprends comment gérer, couper et stocker du bois pour te chauffer.
+  description: Sur les deux jours, apprends comment utiliser une hache, un merlin et une serpe pour faire ton bois de chauffage. Apprends à trogner, tailler et gérer une parcelle de bois pour le chauffage et les fondamentaux pour le bois d'œuvre. Nous parlerons de comment gérer cette ressource de manière responsable.
+  highlights:
+    - Subsistance
+    - Autonomie
+    - Chauffage
+
+- title: Vannerie
+  id: vannerie
+  theme: Outils et autonomie
+  days: 3
+  level: Découverte
+  image: /assets/images/activities/basket-making.jpg
+  summary: Initie-toi au tressage de l'osier et repars avec ton propre panier fait main.
+  description: Sur trois jours, découvre les bases de la vannerie traditionnelle, du choix et de la préparation des brins jusqu'aux différentes techniques de tressage. Tu apprendras à façonner un objet utile, durable et réparable pour la cueillette, le jardin ou le quotidien.
+  highlights:
+    - Subsistance
+    - Autonomie
+    - Contre l'industrie
 
 # ==========================
 # Charpente et toiture
 # ==========================
-  - title: Découverte de la charpente traditionnelle
-    theme: Charpente
-    id: charpente-traditionnelle
-    days: 4
-    level: Découverte
-    image: /assets/images/activities/carpentry.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
-  - title: Découverte du chaume
-    theme: Charpente
-    id: charpente-traditionnelle
-    days: 4
-    level: Découverte
-    image: /assets/images/activities/thatching.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Découverte de la charpente traditionnelle
+  theme: Charpente
+  id: charpente-traditionnelle
+  days: 4
+  level: Découverte
+  image: /assets/images/activities/carpentry.jpg
+  summary: Découvre la charpente traditionnelle européenne et initie-toi à la taille d'assemblages de charpente.
+  description: Découvre le vocabulaire, les enjeux, les variations et les principes derrière la charpente traditionnelle. Tu verras les différents éléments de charpente ainsi que les formes qu'elle prend. Tu apprendras à couper et tailler des assemblages en participant à un projet de charpente. Tu entreverras aussi les différents domaines de compétence qu'un charpentier met en œuvre dans son métier.
+  highlights:
+    - Subsistance
+    - Construction
+    - Charpente
+
+- title: Découverte du chaume
+  theme: Charpente
+  id: pose-de-chaume
+  days: 4
+  level: Découverte
+  image: /assets/images/activities/thatching.jpg
+  summary: Initie-toi à la pose de chaume de seigle.
+  description: Découvre les outils, la base de la pose, les avantages et la culture du chaume de seigle.
+  highlights:
+    - Construction
+    - Autonomie
+    - Contre l'industrie
 
 # ==========================
 # Fruticulture
 # ==========================
-  - title: Taille de fruitiers
-    id: taille-fruitiers
-    theme: Fruticulture
-    days: 2
-    level: Découverte
-    image: /assets/images/activities/course-outdoors.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
-  - title: Greffes et boutures
-    id: greffes
-    theme: Fruticulture
-    days: 2
-    level: Découverte
-    image: /assets/images/plants/tree-blossom.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Taille de fruitiers
+  id: taille-fruitiers
+  theme: Fruticulture
+  days: 2
+  level: Découverte
+  image: /assets/images/activities/course-outdoors.jpg
+  summary: Initie-toi à la taille d'arbres fruitiers pour prendre soin de ton verger ou de ton jardin.
+  description: Découvre les différentes tailles et spécificités des fruitiers de ton jardin. Deviens autonome sur les tailles d'entretien pour garder ton verger ou tes fruitiers en bonne santé.
+  highlights:
+    - Subsistance
+    - Verger et fruitiers
+    - Autonomie
+
+- title: Greffes et boutures
+  id: greffes
+  theme: Fruticulture
+  days: 2
+  level: Découverte
+  image: /assets/images/plants/tree-blossom.jpg
+  summary: Découvre comment faire des greffes et des boutures.
+  description: Découvre ou approfondis ta compréhension des arbres en apprenant à faire des greffes et des boutures. Apprends à transplanter, greffer, bouturer les arbres fruitiers de Normandie et ceux qui s'y plaisent.
+  highlights:
+    - Subsistance
+    - Verger et fruitiers
+    - Autonomie
 
 # ==========================
 # Géopolitique sauvage
 # ==========================
-  - title: Au dessus de nos tete
-    id: taille-fruitiers
-    theme: Fruticulture
-    days: 2
-    level: Découverte
-    image: /assets/images/ressources/sauvage.jpg
-    summary: Cette page est encore en cours de construction.
-    description: Merci de ta compréhension. Nous prévoyons de terminer cette page avant Janvier 2027.
-    highlights:
-      - C'est
-      - pour
-      - bientot
+- title: Au-dessus de nos têtes
+  id: au-dessus-de-nos-tetes
+  theme: Géopolitique sauvage
+  days: 2
+  level: Découverte
+  image: /assets/images/ressources/sauvage.jpg
+  summary: Découvre le monde sauvage au-dessus de nos têtes qui nous entoure ainsi que les enjeux de notre cohabitation avec.
+  description: Les oiseaux ainsi que leurs espaces de vie (arbres, sol, granges) sont des éléments essentiels à comprendre si nous souhaitons apprendre à vivre avec le monde qui nous entoure de manière responsable. Découvre quelques-uns de leurs secrets, particularités et enjeux.
+  highlights:
+  - Naturalisme
+  - Géopolitique sauvage
+  - Écologie
