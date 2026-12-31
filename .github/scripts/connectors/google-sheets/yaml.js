@@ -1,4 +1,4 @@
-/** Étape 6 : écrire le YAML avec js-yaml, dans le même style que les fichiers de config/. */
+/** Étape 7 : écrire le YAML avec js-yaml, dans le même style que les fichiers de config/. */
 import { dump, timestampTag, visit } from "js-yaml";
 
 /** Vrai pour une date qui existe, ex. 2026-12-31 mais pas 2026-02-30. */

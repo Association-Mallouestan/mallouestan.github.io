@@ -47,12 +47,9 @@ function checkSettings(settings) {
 /** Lit le fichier local de réglages, s'il existe. */
 export async function readSettingsFile() {
   try {
-    const values = load(await readFile(settingsFile, "utf8"));
-    console.debug(`[réglages] lus dans le fichier ${settingsFile}`);
-    return values;
+    return load(await readFile(settingsFile, "utf8"));
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    console.debug("[réglages] aucun Sheet ni fichier, valeurs par défaut");
     return {};
   }
 }

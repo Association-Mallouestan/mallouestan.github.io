@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { connectToGoogleDrive } from "../google-drive/google-api.mjs";
 import { convert } from "./convert.js";
 import { findFolder, listSheets } from "./folder.js";
+import { resolveLinks } from "./links.js";
 import { retry } from "./retry.js";
 import { defaultSettings, readSettingsFile, settingsByFolder, settingsSheet } from "./settings.js";
 import { readTables } from "./spreadsheet.js";
@@ -25,22 +26,27 @@ Variables requises :
   GOOGLE_DRIVE_FOLDER_ID       identifiant du dossier Drive qui contient « ${sourceFolder} »
 
 Variable facultative :
-  GOOGLE_SHEETS_DEBUG=true     affiche chaque étape`;
+  GOOGLE_SHEETS_DEBUG=true     affiche chaque import et chaque lien vers un autre Sheet`;
 
 const warnFor = (name) => (message) => console.error(`Attention, ${name} : ${message}`);
+
+/** Lit un classeur, liens compris, et le convertit. */
+async function readBook(drive, { id, name }, settings) {
+  const warn = warnFor(name);
+  const tables = await resolveLinks(drive, await readTables(drive, id, warn), settings, warn, [`${id}#`]);
+  return convert(name, tables, settings, warn);
+}
 
 /** Lit les réglages dans leur Sheet, sinon dans le fichier local, sinon garde les valeurs par défaut. */
 async function readSettings(drive, sheets) {
   const sheet = sheets.find(({ name }) => name === settingsSheet);
   if (!sheet) return readSettingsFile();
-  const warn = warnFor(sheet.name);
-  const { [settingsSheet]: values = {} } = convert(settingsSheet, await readTables(drive, sheet.id, warn), defaultSettings, warn);
-  console.debug(`[réglages] lus dans le Sheet ${sourceFolder}/${settingsSheet}`);
+  const { [settingsSheet]: values = {} } = await readBook(drive, sheet, defaultSettings);
   return values;
 }
 
 async function main() {
-  // Les étapes utilisent console.debug, qui reste muet sans cette variable.
+  // Les imports et les liens utilisent console.debug, qui reste muet sans cette variable.
   if (process.env.GOOGLE_SHEETS_DEBUG !== "true") console.debug = () => {};
 
   const { values: options } = parseArgs({
@@ -55,9 +61,7 @@ async function main() {
     listFolder: (id) => retry(() => google.listFolder(id)),
     request: (url) => retry(() => google.request(url)),
   };
-  console.debug("[connexion] compte de service accepté par Google");
   const allSheets = await listSheets(drive, await findFolder(drive, folderId, sourceFolder));
-  console.debug(`[dossier] ${allSheets.length} classeur(s) dans ${sourceFolder} : ${allSheets.map(({ name }) => name).join(", ")}`);
   const sheets = allSheets.filter(({ name }) => !options.only || name === options.only);
   if (sheets.length === 0) throw new Error(`Aucun Google Sheet${options.only ? ` nommé « ${options.only} »` : ""} dans le dossier ${sourceFolder} du Drive`);
   if (options.list) {
@@ -71,24 +75,20 @@ async function main() {
   for (const { id, name } of sheets) {
     const folder = path.dirname(name).split("/")[0];
     const settings = settingsFor(folder);
-    const warn = warnFor(name);
-    console.debug(`[classeur] lecture de ${name} ; dossier ${folder}, file-by ${settings["file-by"]}, format ${settings.format}`);
     try {
-      const outputs = convert(name, await readTables(drive, id, warn), settings, warn);
+      const outputs = await readBook(drive, { id, name }, settings);
       for (const [output, data] of Object.entries(outputs)) {
         const text = settings.format === "json" ? `${JSON.stringify(data, null, 2)}\n` : toYaml(data);
         const file = path.join(outputFolder, `${output}.${settings.extension}`);
         if (path.relative(outputFolder, file).startsWith("..")) throw new Error(`« ${file} » sort de ${outputFolder}/`);
         if (files.has(file)) throw new Error(`« ${file} » existe déjà : deux classeurs ou feuilles portent le même nom`);
         files.set(file, text);
-        console.debug(`[classeur] ${name} donne ${file}`);
       }
     } catch (error) {
       throw new Error(`${name} : ${error.message}`, { cause: error });
     }
   }
 
-  console.debug(`[extraction] terminée : ${files.size} fichier(s) prêts, le merge n'est pas encore fait`);
   if (options.stdout) {
     for (const [file, text] of files) console.log(`# ${file}\n${text}`);
     return;

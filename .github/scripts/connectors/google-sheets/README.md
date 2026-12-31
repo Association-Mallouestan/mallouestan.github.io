@@ -33,9 +33,9 @@ Ils sont lus au premier endroit trouvé :
 
 Un réglage absent prend sa valeur par défaut.
 
-## Suivre les étapes
+## Suivre les imports
 
-Avec `GOOGLE_SHEETS_DEBUG=true`, chaque étape clé s'affiche : connexion, dossier, réglages, classeur, feuille, conversion, placement et fichiers produits. Le contenu des cellules n'est jamais affiché, sauf dans un avertissement ou une erreur qui le concerne. La CI active cette variable.
+Avec `GOOGLE_SHEETS_DEBUG=true`, chaque étape de l'[import d'un autre Google Sheet](#importer-un-autre-google-sheet) s'affiche. Les autres étapes n'affichent que les avertissements, les erreurs et les fichiers écrits. Le contenu des cellules n'est jamais affiché, sauf dans un avertissement ou une erreur qui le concerne. La CI active cette variable.
 
 ## Étapes
 
@@ -46,9 +46,12 @@ Avec `GOOGLE_SHEETS_DEBUG=true`, chaque étape clé s'affiche : connexion, dossi
 | `folder.js` | 2. Trouve les Google Sheets du dossier |
 | `spreadsheet.js` | 3. Lit les tables d'un classeur |
 | `cells.js` | 3. Lit la valeur d'une cellule |
-| `tables.js` | 4. Transforme les cellules en données |
-| `convert.js` | 5. Réunit les tables selon `file-by` |
-| `yaml.js` | 6. Écrit le YAML avec js-yaml |
+| `book.js` | 3. Télécharge un classeur et trouve une plage |
+| `imports.js` | 3. Lit une feuille et la source de ses `IMPORTRANGE` |
+| `links.js` | 4. Remplace les liens vers d'autres Sheets par leurs données |
+| `tables.js` | 5. Transforme les cellules en données |
+| `convert.js` | 6. Réunit les tables selon `file-by` |
+| `yaml.js` | 7. Écrit le YAML avec js-yaml |
 | `retry.js` | Réessaie, pendant une minute environ, si le réseau coupe ou si Google répond 429 ou 5xx |
 
 La connexion à Google vient de `../google-drive/google-api.mjs`.
@@ -59,6 +62,7 @@ La connexion à Google vient de `../google-drive/google-api.mjs`.
 |---|---|
 | Texte, nombre, case à cocher | La valeur |
 | Menu déroulant, chip de note | La valeur choisie ; plusieurs choix sont séparés par des virgules, à lire avec une colonne en `[]` |
+| Lien ou chip vers un Google Sheet | Ses données, importées à cet endroit ([détails](#importer-un-autre-google-sheet)) |
 | Chip de fichier, de lieu, de vidéo ou d'événement | Son adresse web |
 | Chip de personne | Le nom affiché |
 | Date | `2026-12-31`, ou `2026-12-31T10:00:00` avec une heure, quel que soit l'affichage |
@@ -71,7 +75,10 @@ Le tableau est plus pratique : il s'agrandit tout seul quand on ajoute une ligne
 
 - il a toujours une ligne d'en-têtes, même pour `root` : deux colonnes, par exemple « Clé » et « Valeur », dont les titres sont ignorés ;
 - sa ligne de pied (totaux) est ignorée ;
-- s'il recouvre une plage nommée, seule la plage est lue.
+- s'il recouvre une plage nommée, seule la plage est lue ;
+- s'il garde son nom par défaut (`Tableau1`) et qu'il est seul dans sa feuille, il prend le nom de la feuille. À côté d'une autre table, il faut le renommer.
+
+**Plusieurs tables dans un classeur :** chacune va sous son nom, dans le même fichier. Mais si `root` est une liste, le fichier ne peut rien contenir d'autre : les autres tables vont dans leur propre fichier, à côté. Dans `data/courses`, le tableau `themes` donne `data/themes.yml`.
 
 Le **nom de la feuille** compte aussi : la plage `tags` de la feuille `config` donne `config.tags`. Une feuille `root` n'ajoute rien. Une feuille en `[]` doit contenir une seule liste.
 
@@ -89,7 +96,122 @@ Le **nom de la feuille** compte aussi : la plage `tags` de la feuille `config` d
 - **Cellule vide :** ignorée, sauf pour une clé en `[]`, qui donne une liste vide. `null` donne une valeur nulle.
 - **Même clé, valeurs différentes :** avertissement, et la dernière valeur est gardée.
 - **Colonnes `$_` :** une seule par table.
-- **Erreurs qui arrêtent l'extraction :** parent introuvable, en double ou en boucle, formule en erreur (`#REF!`), deux classeurs du même nom, valeur de réglage inconnue.
+- **Erreurs qui arrêtent l'extraction :** parent introuvable, en double ou en boucle, formule en erreur (`#REF!`) ou pas encore chargée (`#LOADING!`), deux classeurs du même nom, valeur de réglage inconnue.
+
+## Importer un autre Google Sheet
+
+Des données peuvent venir d'un autre fichier Google Sheets, ou d'une autre feuille du même fichier. Il y a deux façons de faire :
+
+| | Formule `IMPORTRANGE` | Lien ou chip |
+|---|---|---|
+| Dans la feuille, on voit | Les données importées | Seulement le lien |
+| Où vont les données | Dans la table qui contient la formule | À la place de la cellule |
+| Partage de la source avec le compte de service | Conseillé | Obligatoire |
+| À choisir pour | Remplir une table avec les lignes d'un autre fichier | Ranger une table, une feuille ou un fichier entier sous une clé |
+
+### Avec `IMPORTRANGE`
+
+1. Dans la première cellule de la table, écrire la formule, avec l'adresse et la plage entre guillemets : `=IMPORTRANGE("https://docs.google.com/spreadsheets/d/…"; "themes!A1:C50")`.
+2. Autoriser l'accès quand Google Sheets le demande.
+3. Partager le fichier source en lecture avec le compte de service, pour garder l'adresse des chips et le format des dates.
+
+- La table s'agrandit toute seule jusqu'à la fin des données importées.
+- Si la source est partagée, elle est lue directement, même si l'import est en erreur ou en cours de chargement.
+- Sinon, les valeurs affichées sont lues : les chips deviennent du simple texte, et une date peut devenir un nombre (`46387`) si sa colonne n'est pas au format Date.
+- Si des cellules remplies bloquent l'import, elles ne sont pas écrasées : la formule reste en `#REF!` et l'extraction s'arrête.
+- Dans une autre formule, comme `QUERY(IMPORTRANGE(…))`, ou si l'adresse vient d'une autre cellule, seul le résultat affiché est lu. La table doit alors le contenir en entier.
+
+### Avec un lien ou une chip
+
+Dans la table `root`, la clé est `themes` et la valeur est un lien vers une feuille qui contient une seule table :
+
+| Clé | Valeur |
+|---|---|
+| `themes` | lien vers la feuille « Thèmes » |
+
+Résultat :
+
+```yaml
+themes:
+  - id: nature
+    title: Nature
+  - id: histoire
+    title: Histoire
+```
+
+- La cellule ne contient que le lien : une chip, ou un texte avec un lien. Une adresse affichée en toutes lettres reste une adresse.
+- L'adresse choisit ce qui est importé :
+
+| Adresse | Données importées |
+|---|---|
+| Sans `gid=` | Toutes les tables du fichier |
+| Avec `gid=` | Les tables de cette feuille |
+| Avec `gid=` et `&range=A1:C20` | Seulement cette plage |
+
+- Une table seule donne directement ses données. Plusieurs tables sont rangées sous leurs noms. Si l'une est une liste `root`, elle seule est importée, avec un avertissement : il faut alors un lien par feuille.
+- Dans une colonne en `[]`, une table liée d'une seule colonne donne une liste simple.
+- Les liens contenus dans les données importées sont suivis aussi.
+- Un lien vers sa propre feuille reste du texte.
+- Un lien ne peut pas servir de clé ou d'en-tête.
+- Un fichier non partagé, une feuille ou une plage introuvable, ou des liens en boucle arrêtent l'extraction.
+
+### Ce que fait le connecteur
+
+```mermaid
+stateDiagram-v2
+  state "Lire les cellules de la feuille" as Lire
+  state "Lire la source de l'IMPORTRANGE" as Source
+  state "Prendre les cellules de la source" as Origine
+  state "Garder les valeurs affichées" as Affichees
+  state "Agrandir la table" as Agrandir
+  state "Examiner les liens de la table" as Liens
+  state "Lire le fichier, la feuille ou la plage liée" as Cible
+  state "Mettre les données à la place du lien" as Remplacer
+  state "Convertir les tables" as Convertir
+  state "Écrire les fichiers YAML ou JSON" as Ecrire
+  state "Arrêter sans rien écrire" as Arret
+  state formule <<choice>>
+  state lisible <<choice>>
+  state lien <<choice>>
+  state trouve <<choice>>
+  state valide <<choice>>
+
+  [*] --> Lire
+  Lire --> formule
+  formule --> Source : formule IMPORTRANGE
+  formule --> Liens : aucun import
+  Source --> lisible
+  lisible --> Origine : source lisible
+  lisible --> Affichees : non partagée, en boucle ou import bloqué
+  Origine --> Agrandir
+  Affichees --> Agrandir
+  Agrandir --> Liens
+
+  Liens --> lien
+  lien --> Cible : lien vers un autre Sheet ou une autre feuille
+  lien --> Convertir : plus aucun lien à suivre
+  Cible --> trouve
+  trouve --> Remplacer : données lues, leurs propres liens compris
+  trouve --> Arret : non partagé, introuvable ou en boucle
+  Remplacer --> Liens
+
+  Convertir --> valide
+  valide --> Ecrire : aucune erreur
+  valide --> Arret : cellule en erreur ou pas encore chargée
+  Ecrire --> [*]
+  Arret --> [*]
+```
+
+Les données liées passent par les mêmes étapes de lecture : elles peuvent donc contenir des `IMPORTRANGE` et d'autres liens. Les fichiers ne sont écrits qu'une fois tous les classeurs convertis.
+
+Avec `GOOGLE_SHEETS_DEBUG=true`, chaque étape du diagramme s'affiche :
+
+| Ligne | Ce qu'elle dit |
+|---|---|
+| `[import]` | Formule trouvée, source lue ou valeurs affichées gardées (avec la raison), table agrandie |
+| `[lien]` | Lecture de la cible, tables lues, données mises à la place du lien, ou lien laissé en texte |
+
+Un arrêt affiche toujours son erreur, même sans cette variable.
 
 ## Limite
 

@@ -1,7 +1,7 @@
-/** Étape 4 : transformer les cellules d'une table en données, selon les règles de config/connectors/google-sheets.yml. */
+/** Étape 5 : transformer les cellules d'une table en données, selon les règles de config/connectors/google-sheets.yml. */
 
 const isEmpty = (value) => value === undefined || value === null || value === "";
-const formulaError = /^#(REF!|N\/A|VALUE!|NAME\?|DIV\/0!|NUM!|NULL!|ERROR!)$/;
+const formulaError = /^#(REF!|N\/A|VALUE!|NAME\?|DIV\/0!|NUM!|NULL!|ERROR!|LOADING!)$/;
 export const isMap = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
@@ -33,6 +33,11 @@ export function setPath(data, [key, ...rest], value, warn = () => {}) {
  * s'ils s'ouvrent au début d'un mot : dans « tuyau 5", coude 6" », ce sont de simples caractères.
  */
 function listValue(value) {
+  // Table liée : une seule colonne donne une liste simple.
+  if (Array.isArray(value)) {
+    return value.every((item) => Object.keys(item).length === 1) ? value.flatMap(Object.values) : value;
+  }
+  if (isMap(value)) throw new Error("une colonne en [] ne peut recevoir qu'une liste, pas une table clé/valeur");
   const items = String(value ?? "").match(/(?:(?<![^\s,])"[^"]*"|[^,])+/g) ?? [];
   return items.map((item) => item.trim()).filter(Boolean).map((item) => item.replace(/^"([^"]*)"$/, "$1"));
 }
@@ -94,13 +99,15 @@ export function tableData(cells, keyValue, hasHeader, settings, warn) {
   const broken = rows.flat().find((value) => formulaError.test(value));
   if (broken) throw new Error(`une formule est en erreur : ${broken}`);
 
+  const keys = [...rows[0], ...(keyValue ? rows.map(([key]) => key) : [])];
+  if (keys.some((key) => typeof key === "object" && key !== null)) throw new Error("un lien vers un Google Sheet ne peut pas servir d'en-tête ou de clé");
+
   const [headers, ...lines] = rows.map((row, index) => (index === 0 ? row.map(String) : row));
   const special = headers.filter((header) => settings["key-regex"].test(header));
   if (special.length > 1) throw new Error(`une seule colonne spéciale par table : ${special.join(", ")}`);
 
   if (keyValue && special.length === 0 && Math.max(...rows.map((row) => row.findLastIndex((value) => !isEmpty(value)))) === 1) {
     const pairs = hasHeader ? lines : rows;
-    console.debug(`[conversion] ${pairs.length} paire(s) clé/valeur`);
     const data = {};
     for (const [key, value] of pairs) setCell(data, String(key), value, settings, warn);
     return data;
@@ -116,7 +123,6 @@ export function tableData(cells, keyValue, hasHeader, settings, warn) {
   });
 
   const [header] = special;
-  console.debug(`[conversion] ${items.length} ligne(s) en ${header && !header.includes(".") ? "map" : "liste"}${header ? `, colonne spéciale ${header}` : ""}`);
   if (!header) return items;
   const values = lines.map((line) => line[headers.indexOf(header)]);
   if (header.includes(".")) return nestItems(items, values, header.replace(settings["key-regex"], ""), warn);

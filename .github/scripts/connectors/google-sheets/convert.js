@@ -1,4 +1,5 @@
-/** Étape 5 : réunir les tables d'un classeur dans un ou plusieurs fichiers, selon file-by. */
+/** Étape 6 : réunir les tables d'un classeur dans un ou plusieurs fichiers, selon file-by. */
+import path from "node:path";
 import { isMap, setPath, tableData } from "./tables.js";
 
 /**
@@ -18,6 +19,28 @@ export function rangePath(name, known) {
     if (isMap(known[key])) return [key, ...rangePath(words.slice(size).join("_"), known[key])];
   }
   return [findKey(words.length) ?? words.join("-")];
+}
+
+/** Vrai si une table peut contenir des paires clé/valeur, d'après son nom. */
+const allowsPairs = (name, settings) => settings["root-regex"].test(name) !== settings["parent-scoped"]
+  || settings["key-map-regex"].test(name);
+
+/**
+ * Convertit les tables d'un lien pour les mettre à la place de la cellule.
+ * Une table seule donne directement ses données ; plusieurs sont rangées selon leurs noms.
+ * @param {import("./spreadsheet.js").Table[]} tables
+ * @param {import("./settings.js").Settings} settings
+ * @param {(message: string) => void} warn
+ * @returns {object | object[]}
+ */
+export function linkedData(tables, settings, warn) {
+  if (tables.length === 1) {
+    const [{ name, cells, hasHeader }] = tables;
+    return tableData(cells, allowsPairs(name, settings), hasHeader, settings, warn) ?? "";
+  }
+  const [data = "", ...others] = Object.values(convert("lien", tables, { ...settings, "file-by": "file" }, warn));
+  if (others.length > 0) warn("le classeur lié contient une liste root : ses autres tables ne sont pas importées, fais un lien vers leur feuille");
+  return data;
 }
 
 /**
@@ -40,8 +63,7 @@ export function convert(name, tables, settings, warn) {
 
   for (const table of tables.toSorted((a, b) => order(a) - order(b))) {
     const warnTable = (message) => warn(`${table.name} : ${message}`);
-    const keyValue = isRoot(table.name) || settings["key-map-regex"].test(table.name);
-    const data = tableData(table.cells, keyValue, table.hasHeader, settings, warnTable);
+    const data = tableData(table.cells, allowsPairs(table.name, settings), table.hasHeader, settings, warnTable);
     if (data === undefined) {
       warnTable("table vide, ignorée");
       continue;
@@ -57,12 +79,15 @@ export function convert(name, tables, settings, warn) {
 
     // Avec sheet et named, le nom du fichier porte déjà le chemin : il n'est pas répété dedans.
     // folder extrait comme file ; la réunion des fichiers est l'étape de merge, séparée.
-    const output = {
+    let output = {
       sheet: [`${name}/${table.sheet}`, ...local],
       named: [`${name}/${[...parent, ...local].join(".") || table.name}`],
     }[settings["file-by"]] ?? [name, ...parent, ...local];
+    // Une liste à la racine d'un fichier ne peut rien contenir d'autre : la table a son propre fichier, à côté.
+    if (output.length > 1 && Array.isArray(outputs[output[0]])) {
+      output = [path.posix.join(path.posix.dirname(output[0]), output[1]), ...output.slice(2)];
+    }
     setPath(outputs, output, data, warnTable);
-    console.debug(`[placement] table « ${table.name} » dans ${output[0]}, ${output.length > 1 ? `sous ${output.slice(1).join(".")}` : "à la racine"}`);
   }
   return outputs;
 }
