@@ -45,6 +45,7 @@ Avec `GOOGLE_SHEETS_DEBUG=true`, chaque étape clé s'affiche : connexion, dossi
 | `settings.js` | 1. Prépare les réglages |
 | `folder.js` | 2. Trouve les Google Sheets du dossier |
 | `spreadsheet.js` | 3. Lit les tables d'un classeur |
+| `cells.js` | 3. Lit la valeur d'une cellule |
 | `tables.js` | 4. Transforme les cellules en données |
 | `convert.js` | 5. Réunit les tables selon `file-by` |
 | `yaml.js` | 6. Écrit le YAML avec js-yaml |
@@ -52,9 +53,25 @@ Avec `GOOGLE_SHEETS_DEBUG=true`, chaque étape clé s'affiche : connexion, dossi
 
 La connexion à Google vient de `../google-drive/google-api.mjs`.
 
+## Contenu des cellules
+
+| Cellule | Résultat |
+|---|---|
+| Texte, nombre, case à cocher | La valeur |
+| Menu déroulant, chip de note | La valeur choisie ; plusieurs choix sont séparés par des virgules, à lire avec une colonne en `[]` |
+| Chip de fichier, de lieu, de vidéo ou d'événement | Son adresse web |
+| Chip de personne | Le nom affiché |
+| Date | `2026-12-31`, ou `2026-12-31T10:00:00` avec une heure, quel que soit l'affichage |
+
 ## Écrire une feuille
 
-Chaque table est une **plage nommée**, qui couvre les en-têtes et les données. Son nom est le chemin des données, avec `_` à la place des points et des tirets. Une feuille sans plage nommée est lue comme une seule table.
+Chaque table est un **tableau Google Sheets** (Format → Convertir en tableau) ou une **plage nommée** qui couvre les en-têtes et les données. Son nom est le chemin des données, avec `_` à la place des points et des tirets. Une feuille sans tableau ni plage nommée est lue comme une seule table.
+
+Le tableau est plus pratique : il s'agrandit tout seul quand on ajoute une ligne. Ses différences avec une plage :
+
+- il a toujours une ligne d'en-têtes, même pour `root` : deux colonnes, par exemple « Clé » et « Valeur », dont les titres sont ignorés ;
+- sa ligne de pied (totaux) est ignorée ;
+- s'il recouvre une plage nommée, seule la plage est lue.
 
 Le **nom de la feuille** compte aussi : la plage `tags` de la feuille `config` donne `config.tags`. Une feuille `root` n'ajoute rien. Une feuille en `[]` doit contenir une seule liste.
 
@@ -66,7 +83,7 @@ Le **nom de la feuille** compte aussi : la plage `tags` de la feuille `config` d
 | Avec une colonne `$_title.submenu` | Liste : la ligne va dans `submenu` de la ligne qui a ce `title` |
 | Autre | Liste |
 
-- **Contenu hors plage :** une ligne ou une colonne remplie qui touche une plage nommée sans en faire partie est ignorée, avec un avertissement. Il faut alors agrandir la plage.
+- **Contenu hors table :** une ligne ou une colonne remplie qui touche une table sans en faire partie est ignorée, avec un avertissement. Il faut alors agrandir la table.
 - **Nom de plage :** `tag_listing_tags` donne `tag-listing.tags` si `tag-listing` existe déjà dans `root`. Sinon, le nom entier devient une seule clé : `tag-listing-tags`.
 - **Colonne ou clé en `[]` :** liste séparée par des virgules. Des guillemets protègent une virgule : `a, "b, c"`. Les éléments sont du texte ; les éléments vides sont retirés.
 - **Cellule vide :** ignorée, sauf pour une clé en `[]`, qui donne une liste vide. `null` donne une valeur nulle.

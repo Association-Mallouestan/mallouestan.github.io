@@ -41,7 +41,7 @@ export function convert(name, tables, settings, warn) {
   for (const table of tables.toSorted((a, b) => order(a) - order(b))) {
     const warnTable = (message) => warn(`${table.name} : ${message}`);
     const keyValue = isRoot(table.name) || settings["key-map-regex"].test(table.name);
-    const data = tableData(table.cells, keyValue, settings, warnTable);
+    const data = tableData(table.cells, keyValue, table.hasHeader, settings, warnTable);
     if (data === undefined) {
       warnTable("table vide, ignorée");
       continue;

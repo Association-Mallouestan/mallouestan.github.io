@@ -83,11 +83,12 @@ function nestItems(items, parents, path, warn) {
  * - sinon : liste.
  * @param {any[][]} cells
  * @param {boolean} keyValue Autorise les paires clé/valeur.
+ * @param {boolean} hasHeader La première ligne est un en-tête, même pour des paires clé/valeur.
  * @param {import("./settings.js").Settings} settings
  * @param {(message: string) => void} warn
  * @returns {object | object[] | undefined} undefined si la table est vide.
  */
-export function tableData(cells, keyValue, settings, warn) {
+export function tableData(cells, keyValue, hasHeader, settings, warn) {
   const rows = cells.filter((row) => !row.every(isEmpty));
   if (rows.length === 0) return undefined;
   const broken = rows.flat().find((value) => formulaError.test(value));
@@ -98,9 +99,10 @@ export function tableData(cells, keyValue, settings, warn) {
   if (special.length > 1) throw new Error(`une seule colonne spéciale par table : ${special.join(", ")}`);
 
   if (keyValue && special.length === 0 && Math.max(...rows.map((row) => row.findLastIndex((value) => !isEmpty(value)))) === 1) {
-    console.debug(`[conversion] ${rows.length} paire(s) clé/valeur`);
+    const pairs = hasHeader ? lines : rows;
+    console.debug(`[conversion] ${pairs.length} paire(s) clé/valeur`);
     const data = {};
-    for (const [key, value] of rows) setCell(data, String(key), value, settings, warn);
+    for (const [key, value] of pairs) setCell(data, String(key), value, settings, warn);
     return data;
   }
 
