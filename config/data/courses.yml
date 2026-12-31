@@ -7,8 +7,8 @@
   days: 2
   level: Découverte
   image: /assets/images/activities/designing.jpg
-  summary: Apprends à construire et utiliser des outils qui ne nécessitent ni l'industrie ni de hautes études.
-  description: Construis différents outils sur deux jours et mets-les à l'épreuve en apprenant à les utiliser. Ce sera l'occasion d'apprendre en faisant à utiliser fil à 13 nœuds, maillet, ciseaux, fil à plomb, niveau à fil, etc.
+  summary: Apprends à construire et utiliser des outils qui ne nécessitent pas d'industrie.
+  description: Construis différents outils sur deux jours et mets-les à l'épreuve en apprenant à les utiliser. Ce sera l'occasion d'apprendre en faisant; à utiliser fil à 13 nœuds, maillet, ciseaux, fil à plomb, niveau à fil, etc.
   highlights:
     - Apprendre en faisant
     - Repars avec des outils
@@ -36,8 +36,8 @@
   days: 2
   level: Découverte
   image: /assets/images/activities/group-dancing.jpg
-  summary: Découvre la danse au travers d'un stage pour tous niveaux.
-  description: Viens explorer le rythme, l'écoute de soi et des autres et le plaisir de danser en groupe sur deux jours. Aucune expérience n'est nécessaire pour participer l'objectif est de retrouver de l'aisance dans son corps, de partager un moment convivial et de prendre du plaisir en dansant.
+  summary: Découvre la danse contemporaine au travers d'un stage pour tous niveaux.
+  description: Viens explorer le rythme, l'écoute de soi et des autres et le plaisir de danser en groupe sur deux jours. Aucune expérience n'est nécessaire pour participer,l'objectif est de retrouver de l'aisance dans son corps, de partager un moment convivial et de prendre du plaisir en dansant.
   highlights:
     - Mouvement
     - Lien social
@@ -49,8 +49,8 @@
   days: 2
   level: Découverte
   image: /assets/images/activities/group-course-alt.jpg
-  summary: Apprends à écouter ton corps, prévenir les douleurs, comprendre les blessures et renforcer ton endurance au quotidien.
-  description: Sur deux jours, découvre des bases pratiques pour mieux comprendre tes articulations, tes postures et tes limites physiques lors des travaux manuels ou agricoles. Tu repartiras avec des routines simples de mobilité, de récupération et de renforcement pour durer dans l'effort sans te blesser.
+  summary: Apprends à écouter ton corps, prévenir les douleurs, et comprendre les blessures.
+  description: Sur deux jours, découvre des bases pratiques et théoriques pour mieux comprendre la structure de ton corps, la notion de posture et des bon réflexes à avoir pendant, avant et après, des travaux manuels ou agricoles. Tu repartiras avec des routines simples de mobilité, de récupération et de renforcement pour gagner en endurance et en résilience dans le travail et l'effort sans te blesser.
   highlights:
     - Autonomie corporelle
     - Prévention
@@ -65,7 +65,7 @@
   days: 2
   level: Découverte
   image: /assets/images/technique/bindcraft/poulie3d.png
-  summary: Découvre l'utilisation de nœuds, poulies et leviers pour ajouter une nouvelle corde à ton arc.
+  summary: Découvre l'utilisation de nœuds, poulies et leviers.
   description: Tu apprendras huit nœuds et les bases nécessaires pour attacher, fixer et relier des objets ensemble. Tu verras également comment utiliser des poulies, mouflages et treuils pour déplacer des charges importantes en sécurité.
   highlights:
     - Subsistance
@@ -92,7 +92,7 @@
   level: Avancé
   image: /assets/images/activities/toolcare.jpg
   summary: Découvre les bases de l'aiguisage et la restauration de fers d'outils.
-  description: Apprends à aiguiser ton couteau, ciseau à bois, ta serpe, ta hache, ta houe. Tu pourras restaurer des vieux outils en ta possession ou travailler sur les nôtres. Tu comprendras comment et pourquoi choisir certaines formes de biseau ou de formes de fers d'outils ainsi que les différents enjeux des variations entre les outils.
+  description: Apprends à aiguiser ton couteau, ciseau à bois, ta serpe, ta hache, ta houe. Tu pourras restaurer des vieux outils en ta possession ou travailler sur les nôtres. Tu comprendras comment et pourquoi choisir certaines formes de biseau ou de formes de fers d'outils et leurs spécificités.
   highlights:
     - Soin des outils
     - Subsistance
@@ -133,7 +133,7 @@
   days: 4
   level: Découverte
   image: /assets/images/activities/carpentry.jpg
-  summary: Découvre la charpente traditionnelle européenne et initie-toi à la taille d'assemblages de charpente.
+  summary: Découvre la charpente traditionnelle européenne et initie-toi à la taille d'assemblages.
   description: Découvre le vocabulaire, les enjeux, les variations et les principes derrière la charpente traditionnelle. Tu verras les différents éléments de charpente ainsi que les formes qu'elle prend. Tu apprendras à couper et tailler des assemblages en participant à un projet de charpente. Tu entreverras aussi les différents domaines de compétence qu'un charpentier met en œuvre dans son métier.
   highlights:
     - Subsistance
