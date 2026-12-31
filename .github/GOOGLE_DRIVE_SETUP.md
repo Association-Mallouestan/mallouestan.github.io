@@ -115,9 +115,10 @@ corrections de dates, d'images et de rendu des rencontres, avec des schémas Mer
   `files[]` avec les valeurs séparées par des virgules. Le champ `folders` est
   également interprété comme une liste. Le tableau est retiré du contenu publié.
 - Les blocs de code avec langage sont normalisés via
-  `connectors.google-drive.code-mapping` dans `config/main.yml`. Chaque entrée remplace le
+  `code-mapping` dans `config/connectors/google-docs.yml`. Chaque entrée remplace le
   langage de tous les blocs correspondants exportés depuis Drive, par exemple
-  `textporotype` vers `component`. Le code entre les fences n'est pas modifié.
+  `textproto` vers `component`. `sources` accepte un langage ou une liste entre
+  crochets, par exemple `sources: [xml, html]`. Le code entre les fences n'est pas modifié.
 - Les caractères de contrôle exportés par Google Docs sont nettoyés avant la
   construction. Les séparateurs de ligne non imprimables sont convertis en
   retours à la ligne, ce qui conserve les blocs YAML `component` valides.

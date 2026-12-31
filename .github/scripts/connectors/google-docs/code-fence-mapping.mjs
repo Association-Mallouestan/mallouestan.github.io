@@ -17,7 +17,7 @@ function sourceLanguages(value) {
   return values.map(yamlScalar).map((language) => language.trim()).filter(Boolean);
 }
 
-/** Lit code-mapping sans dépendance externe : source, sources et target seulement. */
+/** Lit code-mapping sans dépendance externe : sources et target seulement. */
 export function parseCodeMappings(config) {
   const mappings = [];
   let inCodeMappings = false;
@@ -30,7 +30,7 @@ export function parseCodeMappings(config) {
   const saveCurrent = () => {
     if (!current) return;
     if (!current.target || current.sources.length === 0) {
-      throw new Error("Every code-mapping entry requires source (or sources) and target.");
+      throw new Error("Every code-mapping entry requires sources and target.");
     }
     for (const source of current.sources) mappings.push([source.toLowerCase(), current.target]);
     current = undefined;
@@ -48,7 +48,11 @@ export function parseCodeMappings(config) {
       continue;
     }
 
-    const item = line.match(/^\s*-\s*(source|sources|target):\s*(.*?)\s*$/);
+    if (/^\s*(?:-\s*)?source:/.test(line)) {
+      throw new Error('code-mapping: "source" is no longer supported, use "sources" instead.');
+    }
+
+    const item = line.match(/^\s*-\s*(sources|target):\s*(.*?)\s*$/);
     if (item) {
       saveCurrent();
       current = { sources: [], target: "" };
@@ -57,7 +61,7 @@ export function parseCodeMappings(config) {
       continue;
     }
 
-    const property = line.match(/^\s+(source|sources|target):\s*(.*?)\s*$/);
+    const property = line.match(/^\s+(sources|target):\s*(.*?)\s*$/);
     if (!property || !current) continue;
     if (property[1] === "target") current.target = yamlScalar(property[2]);
     else current.sources = sourceLanguages(property[2]);

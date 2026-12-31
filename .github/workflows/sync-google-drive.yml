@@ -20,6 +20,27 @@ jobs:
       - name: Checkout site repository
         uses: actions/checkout@v6
 
+      - name: Set up Node.js with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install site dependencies
+        run: npm ci --no-audit --no-fund
+
+      # En premier : tout le dossier config/ vient du dossier « config » du Drive.
+      # En cas d'erreur, rien n'est publié et le site en ligne reste tel quel.
+      - name: Rebuild config folder from Google Sheets
+        env:
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_CONTENT_FOLDER_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SHEETS_DEBUG: "true" # affiche chaque étape
+        run: |
+          node .github/scripts/connectors/google-sheets/extract.js
+          rm -rf config
+          mv .cache/google-sheets config
+
       - name: Checkout Benchpress build sources
         uses: actions/checkout@v6
         with:
@@ -64,15 +85,6 @@ jobs:
       - name: Load newly built Benchpress image
         if: steps.benchpress-cache.outputs.cache-hit != 'true'
         run: docker load --input /tmp/benchpress-cache/benchpress-pages-builder.tar
-
-      - name: Set up Node.js with npm cache
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install site style dependencies
-        run: npm ci --no-audit --no-fund
 
       - name: Read connector settings
         id: connectors

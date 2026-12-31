@@ -19,3 +19,17 @@ Voir [la configuration Google Drive](GOOGLE_DRIVE_SETUP.md).
 Si le dépôt Benchpress est privé, ajouter `BENCHPRESS_REPOSITORY_TOKEN` :
 un fine-grained PAT avec **Contents: Read** sur
 `Association-Mallouestan/benchpress` suffit pour le cloner pendant le build.
+
+## Google Sheets
+
+Un script séparé extrait en YAML ou JSON les Google Sheets du dossier `config` situé dans
+le dossier Drive du site. Les autres dossiers ne sont pas transformés.
+
+Le workflow `.github/workflows/sync-google-drive.yml` le lance en premier, à chaque
+publication : il recrée tout le dossier `config/` depuis les Sheets, puis la synchronisation
+et le build du site l'utilisent. `config/` n'est pas commité. Si l'extraction échoue, rien
+n'est publié.
+
+Les secrets sont ceux de Google Drive ci-dessus. Le dossier `config` doit être visible par
+le compte de service. Réglages, options et suivi des étapes : voir
+[la documentation du script](scripts/connectors/google-sheets/README.md).

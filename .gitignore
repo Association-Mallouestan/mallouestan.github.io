@@ -9,3 +9,7 @@ node_modules
 bookshop-live.js
 .DS_Store
 sw.js
+
+# Clé Google et résultat local de l'extraction des Sheets
+stmp-serveur-*.json
+/.cache/google-sheets/
