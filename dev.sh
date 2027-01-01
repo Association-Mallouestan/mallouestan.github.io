@@ -3,12 +3,13 @@ set -euo pipefail
 
 SITE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 BENCHPRESS_DIR="$(dirname "$SITE_DIR")/benchpress"
-IMAGE_NAME=benchpress
+IMAGE_NAME="${IMAGE_NAME:-benchpress}"
 
-docker build \
-  --file "$BENCHPRESS_DIR/Dockerfile" \
-  --tag "$IMAGE_NAME" \
-  "$BENCHPRESS_DIR"
+if ! docker image inspect "$IMAGE_NAME" >/dev/null 2>&1; then
+  printf "Local Benchpress image '%s' not found. Build it with: %s/build.sh\n" \
+    "$IMAGE_NAME" "$BENCHPRESS_DIR" >&2
+  exit 1
+fi
 
 mkdir -p "$SITE_DIR/_site"
 docker run --rm --init -it \
