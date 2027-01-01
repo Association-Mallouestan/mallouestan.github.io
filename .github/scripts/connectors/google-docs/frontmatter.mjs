@@ -15,12 +15,15 @@ function normalizeKey(value) {
     .replace(/[^a-z0-9-]/g, "");
 }
 
-/** Lit une cellule : retire les espaces extérieurs et convertit les retours à la ligne HTML. */
+/**
+ * Lit une cellule : retire les espaces extérieurs, convertit les retours à la ligne HTML
+ * et retire les échappements Markdown de Google Docs (« Annexe \- Titre » devient « Annexe - Titre »).
+ */
 function cellValue(value) {
   return value
     .trim()
-    .replace(/\\\|/g, "|")
-    .replace(/<br\s*\/?>/gi, "\n");
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/\\([!-/:-@[-`{-~])/g, "$1");
 }
 
 /** Lit les deux cellules d'une ligne de tableau. Renvoie null si le format ne correspond pas. */
