@@ -2,6 +2,7 @@
 /content/
 /.cache/
 /config/
+/data/
 .archify/
 .sass-cache
 .jekyll-cache

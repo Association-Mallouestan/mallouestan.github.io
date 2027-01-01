@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Commande : extrait les Google Sheets du dossier config d'un Drive en YAML ou JSON. Voir README.md. */
+/** Commande : extrait les Google Sheets des dossiers « config » et « data » d'un Drive en YAML ou JSON. Voir README.md. */
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -12,18 +12,18 @@ import { defaultSettings, readSettingsFile, settingsByFolder, settingsSheet } fr
 import { readTables } from "./spreadsheet.js";
 import { toYaml } from "./yaml.js";
 
-/** Seul ce dossier du Drive est transformé. */
-const sourceFolder = "config";
+/** Dossiers du Drive extraits en dur pour le moment. */
+const sourceFolders = ["config", "data"];
 const outputFolder = ".cache/google-sheets";
 const usage = `Usage : node .github/scripts/connectors/google-sheets/extract.js [options]
 
   --list        afficher seulement les Google Sheets trouvés
-  --only <nom>  extraire un seul classeur, ex. mappings/events
+  --only <nom>  extraire un seul classeur, ex. mappings/events ou data/courses
   --stdout      afficher le résultat au lieu de l'écrire dans ${outputFolder}/
 
 Variables requises :
   GOOGLE_SERVICE_ACCOUNT_JSON  clé du compte de service (contenu JSON)
-  GOOGLE_DRIVE_FOLDER_ID       identifiant du dossier Drive qui contient « ${sourceFolder} »
+  GOOGLE_DRIVE_FOLDER_ID       identifiant du dossier Drive qui contient ${sourceFolders.map((f) => `« ${f} »`).join(" et ")}
 
 Variable facultative :
   GOOGLE_SHEETS_DEBUG=true     affiche chaque import et chaque lien vers un autre Sheet`;
@@ -61,31 +61,46 @@ async function main() {
     listFolder: (id) => retry(() => google.listFolder(id)),
     request: (url) => retry(() => google.request(url)),
   };
-  const allSheets = await listSheets(drive, await findFolder(drive, folderId, sourceFolder));
-  const sheets = allSheets.filter(({ name }) => !options.only || name === options.only);
-  if (sheets.length === 0) throw new Error(`Aucun Google Sheet${options.only ? ` nommé « ${options.only} »` : ""} dans le dossier ${sourceFolder} du Drive`);
+
+  const sheetsBySource = [];
+  for (const sourceFolder of sourceFolders) {
+    const folderSheets = await listSheets(drive, await findFolder(drive, folderId, sourceFolder));
+    sheetsBySource.push({ sourceFolder, sheets: folderSheets });
+  }
+
+  const allSheets = sheetsBySource.flatMap(({ sourceFolder, sheets }) =>
+    sheets.map((sheet) => ({ ...sheet, sourceFolder, fullName: `${sourceFolder}/${sheet.name}` }))
+  );
+  const selectedSheets = allSheets.filter(
+    ({ name, fullName }) => !options.only || name === options.only || fullName === options.only
+  );
+  if (selectedSheets.length === 0) {
+    throw new Error(`Aucun Google Sheet${options.only ? ` nommé « ${options.only} »` : ""} dans les dossiers ${sourceFolders.join(", ")} du Drive`);
+  }
   if (options.list) {
-    for (const { name } of sheets) console.log(name);
+    for (const { fullName } of selectedSheets) console.log(fullName);
     return;
   }
 
   // Tout est converti avant d'écrire : en cas d'erreur, les anciens fichiers restent intacts.
   const files = new Map();
-  const settingsFor = settingsByFolder(await readSettings(drive, allSheets));
-  for (const { id, name } of sheets) {
+  const configSheets = sheetsBySource.find(({ sourceFolder }) => sourceFolder === "config")?.sheets ?? [];
+  const settingsFor = settingsByFolder(await readSettings(drive, configSheets));
+  for (const { id, name, sourceFolder, fullName } of selectedSheets) {
     const folder = path.dirname(name).split("/")[0];
     const settings = settingsFor(folder);
+    const targetDir = path.join(outputFolder, sourceFolder);
     try {
       const outputs = await readBook(drive, { id, name }, settings);
       for (const [output, data] of Object.entries(outputs)) {
         const text = settings.format === "json" ? `${JSON.stringify(data, null, 2)}\n` : toYaml(data);
-        const file = path.join(outputFolder, `${output}.${settings.extension}`);
-        if (path.relative(outputFolder, file).startsWith("..")) throw new Error(`« ${file} » sort de ${outputFolder}/`);
+        const file = path.join(targetDir, `${output}.${settings.extension}`);
+        if (path.relative(targetDir, file).startsWith("..")) throw new Error(`« ${file} » sort de ${targetDir}/`);
         if (files.has(file)) throw new Error(`« ${file} » existe déjà : deux classeurs ou feuilles portent le même nom`);
         files.set(file, text);
       }
     } catch (error) {
-      throw new Error(`${name} : ${error.message}`, { cause: error });
+      throw new Error(`${fullName} : ${error.message}`, { cause: error });
     }
   }
 

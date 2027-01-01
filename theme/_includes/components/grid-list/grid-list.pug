@@ -1,9 +1,7 @@
 -
-  const sampleCourses = data.courses
-
-  const courseList = (typeof courses !== "undefined" && Array.isArray(courses) && courses.length)
+  const courseList = (typeof courses !== "undefined" && Array.isArray(courses))
     ? courses
-    : sampleCourses
+    : []
 
   const themes = [...new Set(courseList.map(c => c.theme))]
 

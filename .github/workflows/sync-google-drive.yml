@@ -159,6 +159,7 @@ jobs:
             --user "$(id -u):$(id -g)" \
             --volume "$GITHUB_WORKSPACE/.cache/google-drive-build-content:/app/content:ro" \
             --volume "$GITHUB_WORKSPACE/config:/app/config:ro" \
+            --volume "$GITHUB_WORKSPACE/data:/app/data:ro" \
             --volume "$GITHUB_WORKSPACE/theme:/app/theme:ro" \
             --volume "$GITHUB_WORKSPACE/node_modules:/app/theme/node_modules:ro" \
             --volume "$GITHUB_WORKSPACE/_site:/app/_site" \
