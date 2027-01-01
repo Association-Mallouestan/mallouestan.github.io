@@ -1,5 +1,6 @@
 /_site/
 /content/
+/config/
 .archify/
 .sass-cache
 .jekyll-cache
