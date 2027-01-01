@@ -92,6 +92,7 @@ Le **nom de la feuille** compte aussi : la plage `tags` de la feuille `config` d
 
 - **Contenu hors table :** une ligne ou une colonne remplie qui touche une table sans en faire partie est ignorée, avec un avertissement. Il faut alors agrandir la table.
 - **Nom de plage :** `tagListing_tags` donne `tagListing.tags` si `tagListing` existe déjà dans `root`. Sinon, le nom entier devient une seule clé : `tagListing_tags`.
+- Un point dans un nom de plage est aussi traité comme un séparateur de chemin, par exemple `tagListing.tags`.
 - **Colonne ou clé en `[]` :** liste séparée par des virgules. Des guillemets protègent une virgule : `a, "b, c"`. Les éléments sont du texte ; les éléments vides sont retirés.
 - **Cellule vide :** ignorée, sauf pour une clé en `[]`, qui donne une liste vide. `null` donne une valeur nulle.
 - **Même clé, valeurs différentes :** avertissement, et la dernière valeur est gardée.

@@ -11,7 +11,7 @@ import { isMap, setPath, tableData } from "./tables.js";
  * @returns {string[]}
  */
 export function rangePath(name, known) {
-  const words = name.split("_");
+  const words = name.split(/[_.]/).filter(Boolean);
   const toCamelCase = (parts) => parts
     .flatMap((part) => part.split("-"))
     .filter(Boolean)
@@ -64,7 +64,7 @@ export function convert(name, tables, settings, warn) {
   const sheetPath = (title) => (isRoot(title) ? [] : title
     .replace(settings.arrayRegex, "").replace(settings.keyMapRegex, "").split("."));
   // Un parent doit être lu avant ses enfants : root d'abord, puis les noms les plus courts.
-  const order = (table) => (isRoot(table.name) ? 0 : table.name.split("_").length);
+  const order = (table) => (isRoot(table.name) ? 0 : table.name.split(/[_.]/).length);
   const known = { data: {} };
   const outputs = {};
 
