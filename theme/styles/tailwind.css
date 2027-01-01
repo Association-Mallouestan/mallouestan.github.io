@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @source "../**/*.{pug,md,html,njk,js,mjs}";
+@source "../../components/**/*.{pug,md,html,njk,js,mjs}";
 @source "../../content/**/*.{md,html}";
 
 @theme {

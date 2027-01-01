@@ -19,6 +19,7 @@ docker run --rm --init -it \
   -v "$SITE_DIR/content:/app/content:ro,Z" \
   -v "$SITE_DIR/config:/app/config:ro,Z" \
   -v "$SITE_DIR/data:/app/data:ro,Z" \
+  -v "$SITE_DIR/components:/app/components:ro,Z" \
   -v "$SITE_DIR/theme:/app/theme:Z" \
   -v "$SITE_DIR/node_modules:/app/theme/node_modules:ro,Z" \
   -v "$SITE_DIR/_site:/app/_site:Z" \

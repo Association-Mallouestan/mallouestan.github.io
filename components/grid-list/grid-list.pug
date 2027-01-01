@@ -1,7 +1,9 @@
 -
-  const courseList = (typeof courses !== "undefined" && Array.isArray(courses))
-    ? courses
-    : []
+  const courseList = (typeof items !== "undefined" && Array.isArray(items))
+    ? items
+    : (typeof courses !== "undefined" && Array.isArray(courses))
+      ? courses
+      : []
 
   const themes = [...new Set(courseList.map(c => c.theme))]
 

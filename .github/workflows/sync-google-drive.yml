@@ -29,17 +29,18 @@ jobs:
       - name: Install site dependencies
         run: npm ci --no-audit --no-fund
 
-      # En premier : tout le dossier config/ vient du dossier « config » du Drive.
+      # En premier : les dossiers config/ et data/ viennent du Drive.
       # En cas d'erreur, rien n'est publié et le site en ligne reste tel quel.
-      - name: Rebuild config folder from Google Sheets
+      - name: Rebuild config and data folders from Google Sheets
         env:
           GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_CONTENT_FOLDER_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_SHEETS_DEBUG: "true" # affiche les imports et les liens entre Google Sheets
         run: |
           node .github/scripts/connectors/google-sheets/extract.js
-          rm -rf config
-          mv .cache/google-sheets config
+          rm -rf config data
+          mv .cache/google-sheets/config config
+          mv .cache/google-sheets/data data
 
       - name: Checkout Benchpress build sources
         uses: actions/checkout@v6
@@ -160,6 +161,7 @@ jobs:
             --volume "$GITHUB_WORKSPACE/.cache/google-drive-build-content:/app/content:ro" \
             --volume "$GITHUB_WORKSPACE/config:/app/config:ro" \
             --volume "$GITHUB_WORKSPACE/data:/app/data:ro" \
+            --volume "$GITHUB_WORKSPACE/components:/app/components:ro" \
             --volume "$GITHUB_WORKSPACE/theme:/app/theme:ro" \
             --volume "$GITHUB_WORKSPACE/node_modules:/app/theme/node_modules:ro" \
             --volume "$GITHUB_WORKSPACE/_site:/app/_site" \
