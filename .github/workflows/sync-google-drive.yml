@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  packages: read
 
 concurrency:
   group: google-drive-sync-${{ github.ref }}
@@ -44,13 +43,6 @@ jobs:
           rm -rf config data
           mv .cache/google-sheets/config config
           mv .cache/google-sheets/data data
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull Benchpress image
         run: docker pull "$BENCHPRESS_IMAGE"
