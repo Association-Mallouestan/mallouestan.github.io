@@ -9,7 +9,7 @@
         .filter(Boolean)
     : []
 
-  const allEvents = collections.eventsPost || []
+  const allEvents = collections.eventsUpcoming || []
   const filteredEvents = filterTags.length
     ? allEvents.filter(event => {
         const rawTags = event && event.data ? event.data.tags : null

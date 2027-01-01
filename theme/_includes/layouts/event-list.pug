@@ -4,15 +4,15 @@ block content
   -
     const hasTagPage = typeof tagPage !== "undefined" && Boolean(tagPage);
     const hasFolderPage = typeof folderPage !== "undefined" && Boolean(folderPage);
-    const hasEventsAnte = typeof eventsAnte !== "undefined" && Array.isArray(eventsAnte);
-    const hasEventsPost = typeof eventsPost !== "undefined" && Array.isArray(eventsPost);
+    const hasEventsPast = typeof eventsPast !== "undefined" && Array.isArray(eventsPast);
+    const hasEventsUpcoming = typeof eventsUpcoming !== "undefined" && Array.isArray(eventsUpcoming);
     const hasEvents = typeof events !== "undefined" && Array.isArray(events);
 
     const LISTING_TYPE =
       hasTagPage ? "tag" :
       hasFolderPage ? "folder" :
-      hasEventsAnte ? "ante" :
-      hasEventsPost ? "post" :
+      hasEventsPast ? "past" :
+      hasEventsUpcoming ? "upcoming" :
       hasEvents ? "normal" :
       "unknown";
 
@@ -24,11 +24,11 @@ block content
       case "folder":
         activeEvents = (folderPage.data && folderPage.data.events) || folderPage.articles || [];
         break;
-      case "ante":
-        activeEvents = eventsAnte;
+      case "past":
+        activeEvents = eventsPast;
         break;
-      case "post":
-        activeEvents = eventsPost;
+      case "upcoming":
+        activeEvents = eventsUpcoming;
         break;
       case "normal":
         activeEvents = events;
@@ -37,8 +37,8 @@ block content
         console.warn("No valid listing type found. Defaulting to empty event list.");
     }
 
-    const isPastPage = LISTING_TYPE === "ante";
-    const isMultiPageListing = ["normal", "ante", "post"].includes(LISTING_TYPE);
+    const isPastPage = LISTING_TYPE === "past";
+    const isMultiPageListing = ["normal", "past", "upcoming"].includes(LISTING_TYPE);
 
     const LISTING_CONFIG = {
       normal: {
@@ -48,14 +48,14 @@ block content
         linkLabel: "Rencontres passées",
         emptyMessage: "Aucune rencontre n'est prévue pour le moment.",
       },
-      ante: {
+      past: {
         title: "Rencontres passées.",
         description: "Un retour sur les rencontres, ateliers et moments partagés au Mallouestan.",
         linkHref: "/evenements/a-venir/",
         linkLabel: "Rencontres à venir",
         emptyMessage: "Aucune rencontre passée à afficher pour le moment.",
       },
-      post: {
+      upcoming: {
         title: "Les prochaines rencontres.",
         description: "Ateliers, chantiers, formations et moments pour se retrouver au Mallouestan.",
         linkHref: "/evenements/passes/",
