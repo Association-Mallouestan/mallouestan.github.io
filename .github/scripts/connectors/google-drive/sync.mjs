@@ -109,7 +109,7 @@ const cacheFolderPaths = configList(cacheConfig, "folders").map((folder) => {
 });
 const cachedFolders = new Set(cacheFolderPaths);
 const cacheAllFiles = true;
-const addFlattenFolderTags = configValue(flattenConfig, "tag-accordingly") === "true";
+const addFlattenFolderTags = configValue(flattenConfig, "tagAccordingly") === "true";
 /** @type {Object<string, CachedDriveFile>} */
 const previousCachedFiles = await readOptionalJson(cacheMetadataFile, {});
 /** @type {Object<string, CachedDriveFile>} */

@@ -27,7 +27,7 @@ Les fichiers sont écrits dans `.cache/google-sheets/`, ignoré par git. `config
 
 Ils sont lus au premier endroit trouvé :
 
-1. le Google Sheet `config/connectors/google-sheets` du Drive : une plage `root` de deux colonnes, par exemple `file-by` et `file` ;
+1. le Google Sheet `config/connectors/google-sheets` du Drive : une plage `root` de deux colonnes, par exemple `fileBy` et `file` ;
 2. le fichier local `config/connectors/google-sheets.yml` ;
 3. les valeurs par défaut de `settings.js`.
 
@@ -50,7 +50,7 @@ Avec `GOOGLE_SHEETS_DEBUG=true`, chaque étape de l'[import d'un autre Google Sh
 | `imports.js` | 3. Lit une feuille et la source de ses `IMPORTRANGE` |
 | `links.js` | 4. Remplace les liens vers d'autres Sheets par leurs données |
 | `tables.js` | 5. Transforme les cellules en données |
-| `convert.js` | 6. Réunit les tables selon `file-by` |
+| `convert.js` | 6. Réunit les tables selon `fileBy` |
 | `yaml.js` | 7. Écrit le YAML avec js-yaml |
 | `retry.js` | Réessaie, pendant une minute environ, si le réseau coupe ou si Google répond 429 ou 5xx |
 
@@ -84,14 +84,14 @@ Le **nom de la feuille** compte aussi : la plage `tags` de la feuille `config` d
 
 | Table | Résultat |
 |---|---|
-| `root`, deux colonnes sans en-têtes | Paires clé/valeur ; `tag-listing.path` crée un niveau |
+| `root`, deux colonnes sans en-têtes | Paires clé/valeur ; `tagListing.path` crée un niveau |
 | `root`, trois colonnes ou plus | Liste à la racine |
 | Avec une colonne `$_name` | Map : la valeur de la colonne devient la clé |
 | Avec une colonne `$_title.submenu` | Liste : la ligne va dans `submenu` de la ligne qui a ce `title` |
 | Autre | Liste |
 
 - **Contenu hors table :** une ligne ou une colonne remplie qui touche une table sans en faire partie est ignorée, avec un avertissement. Il faut alors agrandir la table.
-- **Nom de plage :** `tag_listing_tags` donne `tag-listing.tags` si `tag-listing` existe déjà dans `root`. Sinon, le nom entier devient une seule clé : `tag-listing-tags`.
+- **Nom de plage :** `tagListing_tags` donne `tagListing.tags` si `tagListing` existe déjà dans `root`. Sinon, le nom entier devient une seule clé : `tagListing_tags`.
 - **Colonne ou clé en `[]` :** liste séparée par des virgules. Des guillemets protègent une virgule : `a, "b, c"`. Les éléments sont du texte ; les éléments vides sont retirés.
 - **Cellule vide :** ignorée, sauf pour une clé en `[]`, qui donne une liste vide. `null` donne une valeur nulle.
 - **Même clé, valeurs différentes :** avertissement, et la dernière valeur est gardée.
@@ -215,4 +215,4 @@ Un arrêt affiche toujours son erreur, même sans cette variable.
 
 ## Limite
 
-`file-by: folder` extrait comme `file`. La réunion des fichiers d'un dossier (merge) n'est pas encore faite.
+`fileBy: folder` extrait comme `file`. La réunion des fichiers d'un dossier (merge) n'est pas encore faite.

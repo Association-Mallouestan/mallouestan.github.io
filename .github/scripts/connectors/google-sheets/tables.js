@@ -7,7 +7,7 @@ export const isMap = (value) => typeof value === "object" && value !== null && !
 /**
  * Écrit une valeur dans des données. Deux maps sont réunies ; sinon la dernière valeur gagne.
  * @param {object} data Données modifiées sur place.
- * @param {string[]} path Clés successives, ex. ["tag-listing", "tags"].
+ * @param {string[]} path Clés successives, ex. ["tagListing", "tags"].
  * @param {any} value
  * @param {(message: string) => void} [warn] Reçoit les conflits.
  */
@@ -45,8 +45,8 @@ function listValue(value) {
 /** Écrit une cellule. L'en-tête est un chemin à points ; [] annonce une liste, « null » une valeur nulle. */
 function setCell(data, header, value, settings, warn) {
   if (isEmpty(header)) throw new Error(`« ${value} » n'a pas de clé ou d'en-tête`);
-  if (settings["array-regex"].test(header)) {
-    setPath(data, header.replace(settings["array-regex"], "").split("."), listValue(value), warn);
+  if (settings.arrayRegex.test(header)) {
+    setPath(data, header.replace(settings.arrayRegex, "").split("."), listValue(value), warn);
   } else if (!isEmpty(value)) {
     setPath(data, header.split("."), value === "null" ? null : value, warn);
   }
@@ -103,7 +103,7 @@ export function tableData(cells, keyValue, hasHeader, settings, warn) {
   if (keys.some((key) => typeof key === "object" && key !== null)) throw new Error("un lien vers un Google Sheet ne peut pas servir d'en-tête ou de clé");
 
   const [headers, ...lines] = rows.map((row, index) => (index === 0 ? row.map(String) : row));
-  const special = headers.filter((header) => settings["key-regex"].test(header));
+  const special = headers.filter((header) => settings.keyRegex.test(header));
   if (special.length > 1) throw new Error(`une seule colonne spéciale par table : ${special.join(", ")}`);
 
   if (keyValue && special.length === 0 && Math.max(...rows.map((row) => row.findLastIndex((value) => !isEmpty(value)))) === 1) {
@@ -125,7 +125,7 @@ export function tableData(cells, keyValue, hasHeader, settings, warn) {
   const [header] = special;
   if (!header) return items;
   const values = lines.map((line) => line[headers.indexOf(header)]);
-  if (header.includes(".")) return nestItems(items, values, header.replace(settings["key-regex"], ""), warn);
+  if (header.includes(".")) return nestItems(items, values, header.replace(settings.keyRegex, ""), warn);
 
   const data = {};
   values.forEach((key, index) => {

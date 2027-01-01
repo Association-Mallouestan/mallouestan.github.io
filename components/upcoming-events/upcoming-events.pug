@@ -1,6 +1,6 @@
 -
-  const rawFilter = (typeof locals !== "undefined" && locals["by-tag"] !== undefined)
-    ? locals["by-tag"]
+  const rawFilter = (typeof locals !== "undefined" && locals.byTag !== undefined)
+    ? locals.byTag
     : (typeof byTag !== "undefined" ? byTag : null)
 
   const filterTags = rawFilter

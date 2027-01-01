@@ -14,13 +14,13 @@ content/
 └── pages/
 ```
 
-L'option `connectors.google-drive.frontmatter-table-required` dans
+L'option `connectors.googleDrive.frontmatterTableRequired` dans
 `config/main.yml` est
 désactivée par défaut. Si elle vaut `true`, seuls les Google Docs qui commencent
 par un tableau de métadonnées sont importés ; les autres sont ignorés et ne
 sont ni commités dans `content/`, ni publiés.
 
-`connectors.google-drive.documents` active les Google Docs (par défaut).
+`connectors.googleDrive.documents` active les Google Docs (par défaut).
 
 L'action exporte les Google Docs en Markdown et télécharge les fichiers
 ordinaires (WebP, PNG, PDF, etc.) dans l'espace de travail temporaire du build.
@@ -115,7 +115,7 @@ corrections de dates, d'images et de rendu des rencontres, avec des schémas Mer
   `files[]` avec les valeurs séparées par des virgules. Le champ `folders` est
   également interprété comme une liste. Le tableau est retiré du contenu publié.
 - Les blocs de code avec langage sont normalisés via
-  `code-mapping` dans `config/connectors/google-docs.yml`. Chaque entrée remplace le
+  `codeMapping` dans `config/connectors/google-docs.yml`. Chaque entrée remplace le
   langage de tous les blocs correspondants exportés depuis Drive, par exemple
   `textproto` vers `component`. `sources` accepte un langage ou une liste entre
   crochets, par exemple `sources: [xml, html]`. Le code entre les fences n'est pas modifié.
@@ -125,11 +125,11 @@ corrections de dates, d'images et de rendu des rencontres, avec des schémas Mer
 - Les sous-dossiers Drive sont aplatis sous leur premier dossier :
   `articles/philosophie/vegan.md` devient
   `articles/philosophie-vegan.md`, y compris à plus grande profondeur. Pour
-  conserver un chemin, l'ajouter à `connectors.google-drive.flatten.exclude`
+  conserver un chemin, l'ajouter à `connectors.googleDrive.flatten.exclude`
   dans `config/main.yml`, par exemple `images/`. Une exclusion de
   dossier conserve toute son arborescence : `images/icons/logo.svg` reste donc
   à ce chemin, ce qui préserve notamment les chemins `cover-picture`.
-- Avec `flatten.tag-accordingly: true`, les dossiers supprimés du chemin deviennent
+- Avec `flatten.tagAccordingly: true`, les dossiers supprimés du chemin deviennent
   des tags. Par exemple, `articles/camping/sortie1.md` est exporté en
   `articles/camping-sortie1.md` avec le tag `camping`. À plusieurs niveaux,
   les tags sont cumulatifs : `articles/philosophie/cadre/boo.md` reçoit
@@ -146,7 +146,7 @@ corrections de dates, d'images et de rendu des rencontres, avec des schémas Mer
   récupérée dans ce même dossier du dépôt. Les noms de fichiers et de dossiers
   sont mis en minuscules, les accents sont retirés et les caractères spéciaux
   ou espaces sont remplacés par des tirets ; l'extension des fichiers est
-  conservée. Les dossiers indiqués sous `connectors.google-drive.cache.folders`
+  conservée. Les dossiers indiqués sous `connectors.googleDrive.cache.folders`
   dans `config/main.yml` (chemins relatifs au dossier racine Drive,
   avec les noms tels qu'ils existent dans Drive, par exemple `images/`) sont
   synchronisés avec rclone dans le cache GitHub Actions, puis exclus de

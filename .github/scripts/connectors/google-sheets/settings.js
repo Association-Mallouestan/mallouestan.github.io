@@ -10,12 +10,12 @@ const settingsFile = `config/${settingsSheet}.yml`;
 
 /** @type {Settings} Valeurs utilisées pour tout réglage absent. */
 export const defaultSettings = {
-  "file-by": "file",
-  "array-regex": /\[\]$/,
-  "key-regex": /^\$_/,
-  "key-map-regex": /\{\}$/,
-  "parent-scoped": false,
-  "root-regex": /^root(_.*)?$/,
+  fileBy: "file",
+  arrayRegex: /\[\]$/,
+  keyRegex: /^\$_/,
+  keyMapRegex: /\{\}$/,
+  parentScoped: false,
+  rootRegex: /^root(_.*)?$/,
   format: "yaml",
   extension: "yml",
 };
@@ -28,17 +28,22 @@ function settingValue(value) {
 
 /** Refuse un réglage absent ou mal écrit, au lieu de l'ignorer. */
 function checkSettings(settings) {
+  const legacyKeys = Object.keys(settings).filter((key) => !/^[a-z][a-zA-Z0-9]*$/.test(key));
+  if (legacyKeys.length > 0) {
+    throw new Error(`Google Sheets settings must use camelCase: ${legacyKeys.join(", ")}`);
+  }
+
   const allowed = {
-    "file-by": ["file", "sheet", "named", "folder"],
+    fileBy: ["file", "sheet", "named", "folder"],
     format: ["yaml", "json"],
-    "parent-scoped": [true, false],
+    parentScoped: [true, false],
   };
   for (const [key, values] of Object.entries(allowed)) {
     if (!values.includes(settings[key])) {
       throw new Error(`Réglages Google Sheets : ${key} vaut « ${settings[key]} », valeurs possibles : ${values.join(", ")}`);
     }
   }
-  for (const key of ["array-regex", "key-regex", "key-map-regex", "root-regex"]) {
+  for (const key of ["arrayRegex", "keyRegex", "keyMapRegex", "rootRegex"]) {
     if (!(settings[key] instanceof RegExp)) throw new Error(`Réglages Google Sheets : ${key} doit s'écrire /regex/, sans option après`);
   }
   return settings;

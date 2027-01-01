@@ -1,7 +1,7 @@
 # Connecteur Google Docs
 
 Le seul connecteur de contenu est Google Docs, via Google Drive. Sa configuration
-se trouve dans `config/main.yml`, sous `connectors.google-drive`.
+se trouve dans `config/main.yml`, sous `connectors.googleDrive`.
 
 - `enabled: true` active la synchronisation.
 - `documents: true` active l’import Google Docs (valeur par défaut).

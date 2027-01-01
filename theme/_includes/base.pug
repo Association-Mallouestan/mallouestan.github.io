@@ -1,6 +1,6 @@
 -
   console.log("------", page.url, "------");
-  //- À remplacer par votre domaine de production (ou via main['site-url'])
+  //- À remplacer par votre domaine de production (ou via main.siteUrl)
   const pagePath = typeof url !== 'undefined' ? url : '/'
   const canonicalUrl = `${site.url}${site.basePath}${pagePath}`.replace(/([^:]\/)\/+/g, '$1')
 

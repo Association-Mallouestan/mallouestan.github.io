@@ -39,9 +39,9 @@ export const embeddedImagesMetadataFile = path.join(
   googleDriveCacheDirectory,
   "embedded-images.json",
 );
-// Sans slash final : avec base-path "/", `${baseUrl}/assets` donnait "//assets",
+// Sans slash final : avec basePath "/", `${baseUrl}/assets` donnait "//assets",
 // une URL relative au protocole que le navigateur résout vers l'hôte "assets".
-const baseUrl = configValue(await mainConfig(), "base-path").replace(/\/+$/, "");
+const baseUrl = configValue(await mainConfig(), "basePath").replace(/\/+$/, "");
 
 const embeddedImagesMetadataVersion = 14;
 const responsiveImageWidths = Object.freeze([768, 1280]);
@@ -244,7 +244,7 @@ export async function run(
   const googleDocsEnabled =
     configValue(googleDocsConfig, "enabled", "true") === "true";
   const frontmatterBoardForced =
-    configValue(googleDocsConfig, "frontmatter-table-required") === "true";
+    configValue(googleDocsConfig, "frontmatterTableRequired") === "true";
 
   console.log(
     `Importing Google Docs: ${googleDocsEnabled}. Requiring a leading metadata table: ${frontmatterBoardForced}.`,

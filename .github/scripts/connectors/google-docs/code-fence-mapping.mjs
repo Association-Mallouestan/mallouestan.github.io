@@ -17,7 +17,7 @@ function sourceLanguages(value) {
   return values.map(yamlScalar).map((language) => language.trim()).filter(Boolean);
 }
 
-/** Lit code-mapping sans dépendance externe : sources et target seulement. */
+/** Lit codeMapping sans dépendance externe : sources et target seulement. */
 export function parseCodeMappings(config) {
   const mappings = [];
   let inCodeMappings = false;
@@ -30,14 +30,17 @@ export function parseCodeMappings(config) {
   const saveCurrent = () => {
     if (!current) return;
     if (!current.target || current.sources.length === 0) {
-      throw new Error("Every code-mapping entry requires sources and target.");
+      throw new Error("Every codeMapping entry requires sources and target.");
     }
     for (const source of current.sources) mappings.push([source.toLowerCase(), current.target]);
     current = undefined;
   };
 
   for (const line of config.split(/\r?\n/)) {
-    if (/^code-mapping:\s*$/.test(line)) {
+    if (/^code[-_]mapping:\s*$/.test(line)) {
+      throw new Error('codeMapping must use camelCase.');
+    }
+    if (/^codeMapping:\s*$/.test(line)) {
       inCodeMappings = true;
       continue;
     }
@@ -49,7 +52,7 @@ export function parseCodeMappings(config) {
     }
 
     if (/^\s*(?:-\s*)?source:/.test(line)) {
-      throw new Error('code-mapping: "source" is no longer supported, use "sources" instead.');
+      throw new Error('codeMapping: "source" is no longer supported, use "sources" instead.');
     }
 
     const item = line.match(/^\s*-\s*(sources|target):\s*(.*?)\s*$/);
