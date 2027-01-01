@@ -21,6 +21,23 @@ export function rangePath(name, known) {
   return [findKey(words.length) ?? words.join("-")];
 }
 
+/** Compare deux noms sans tenir compte de « _ » ou « - », ni d'un « s » final. */
+const sameName = (a, b) => [a, b].map((name) => name.replaceAll("_", "-").replace(/s$/, "")).every((name, _, [first]) => name === first);
+
+/**
+ * Chemin d'une feuille dans les données déjà lues. Si une map existe presque sous le même nom, elle est
+ * reprise : la feuille « tag-listings » complète « tag-listing », comme le ferait la plage « tag_listing_tags ».
+ */
+function existingPath(keys, known) {
+  let level = known;
+  return keys.map((wanted) => {
+    const maps = Object.keys(level ?? {}).filter((key) => isMap(level[key]));
+    const key = level?.[wanted] === undefined ? maps.find((candidate) => sameName(candidate, wanted)) ?? wanted : wanted;
+    level = level?.[key];
+    return key;
+  });
+}
+
 /** Vrai si une table peut contenir des paires clé/valeur, d'après son nom. */
 const allowsPairs = (name, settings) => settings["root-regex"].test(name) !== settings["parent-scoped"]
   || settings["key-map-regex"].test(name);
@@ -69,7 +86,11 @@ export function convert(name, tables, settings, warn) {
       continue;
     }
 
-    const parent = sheetPath(table.sheet);
+    // Avec sheet et named, chaque feuille a son propre fichier : son nom est gardé tel quel.
+    const ownFile = ["sheet", "named"].includes(settings["file-by"]) || settings["array-regex"].test(table.sheet);
+    const title = sheetPath(table.sheet);
+    const parent = ownFile ? title : existingPath(title, known.data);
+    if (parent.join(".") !== title.join(".")) warnTable(`feuille « ${table.sheet} » rangée dans « ${parent.join(".")} », qui existe déjà`);
     const siblings = parent.reduce((value, key) => value?.[key], known.data) ?? {};
     const local = table.named && !isRoot(table.name) ? rangePath(table.name, siblings) : [];
     if (settings["array-regex"].test(table.sheet) && (local.length > 0 || !Array.isArray(data))) {

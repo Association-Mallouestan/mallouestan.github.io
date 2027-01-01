@@ -80,7 +80,15 @@ Le tableau est plus pratique : il s'agrandit tout seul quand on ajoute une ligne
 
 **Plusieurs tables dans un classeur :** chacune va sous son nom, dans le même fichier. Mais si `root` est une liste, le fichier ne peut rien contenir d'autre : les autres tables vont dans leur propre fichier, à côté. Dans `data/courses`, le tableau `themes` donne `data/themes.yml`.
 
-Le **nom de la feuille** compte aussi : la plage `tags` de la feuille `config` donne `config.tags`. Une feuille `root` n'ajoute rien. Une feuille en `[]` doit contenir une seule liste.
+Le **nom de la feuille** compte aussi : la plage `tags` de la feuille `config` donne `config.tags`. Une feuille `root` n'ajoute rien. Ces trois façons d'écrire donnent donc la même chose, `tag-listing.tags` :
+
+- une plage nommée ou un tableau `tag_listing_tags` dans la feuille `root` ;
+- une plage nommée `tags` dans une feuille `tag-listing` ;
+- un tableau `tags` dans une feuille `tag-listing`.
+
+Si `tag-listing` existe déjà, une feuille `tag-listings` ou `tag_listing` est rangée dedans, avec un avertissement. Ce n'est pas le cas avec `file-by: sheet` ou `named`, où chaque feuille a son propre fichier.
+
+Une feuille en `[]` doit contenir une seule liste.
 
 | Table | Résultat |
 |---|---|
