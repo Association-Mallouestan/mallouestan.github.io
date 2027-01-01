@@ -3,10 +3,10 @@ set -euo pipefail
 
 SITE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 BENCHPRESS_DIR="$(dirname "$SITE_DIR")/benchpress"
-IMAGE_NAME=benchpress-dev
+IMAGE_NAME=benchpress
 
 docker build \
-  --file "$BENCHPRESS_DIR/Dockerfile.dev" \
+  --file "$BENCHPRESS_DIR/Dockerfile" \
   --tag "$IMAGE_NAME" \
   "$BENCHPRESS_DIR"
 
@@ -23,4 +23,4 @@ docker run --rm --init -it \
   -v "$SITE_DIR/theme:/app/theme:Z" \
   -v "$SITE_DIR/node_modules:/app/theme/node_modules:ro,Z" \
   -v "$SITE_DIR/_site:/app/_site:Z" \
-  "$IMAGE_NAME"
+  "$IMAGE_NAME" npm run dev
