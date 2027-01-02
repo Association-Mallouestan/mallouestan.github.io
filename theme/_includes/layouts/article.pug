@@ -3,6 +3,8 @@ extends ../base.pug
 block content
   - const articleTitle = title || page.fileSlug.replace(/-/g, " ")
   - const published = date ? new Date(date) : null
+  - const tagData = (typeof groupData !== "undefined" && groupData.tags) || []
+  - const folderData = (typeof groupData !== "undefined" && groupData.folders) || []
   - const tagHue = tagData.find((tag) => Number.isFinite(tag.metadata.hue))?.metadata.hue
   - const coverPicture = locals["cover-picture"]
   - const coverAlt = locals["cover-alt"] || imageAlt || articleTitle
@@ -21,10 +23,10 @@ block content
         |  Toutes les ressources
       p.eyebrow Ressources
       h1#article-page-title!= articleTitle
-      if tagLinks.length
+      if tagData.length
         nav.article-tags(aria-labelledby="article-tags-heading")
           span#article-tags-heading.article-tags-label Thèmes
-          each tag in tagLinks
+          each tag in tagData
             a.tag-link(href!=helpers.withBase(tag.url, site.basePath))= tag.name
       .article-byline
         if author
@@ -58,7 +60,7 @@ block content
             aria-labelledby="course-playlist-heading"
           )
             each folder, index in folderData
-              - const folderLabel = folderData[0].metadata[folder.name] ? (folderData[0].metadata[folder.name].title || folder.name) : folder.name
+              - const folderLabel = (folder.metadata && folder.metadata.title) ? folder.metadata.title : folder.name
               button.course-playlist-folder(
                 type="button"
                 role="tab"
@@ -70,7 +72,7 @@ block content
               )= folderLabel
 
         each folder, index in folderData
-          - const folderTitle = (folderData[0].metadata[folder.name] && folderData[0].metadata[folder.name].title) ? folderData[0].metadata[folder.name].title : folder.name
+          - const folderTitle = (folder.metadata && folder.metadata.title) ? folder.metadata.title : folder.name
           - const panelHeadingId = `folder-heading-${folder.slug}`
           - const panelCountId = `folder-count-${folder.slug}`
           //- role="tabpanel" uniquement lorsqu'il y a un vrai tablist (> 1 dossier)
@@ -86,11 +88,8 @@ block content
             h3(id=panelHeadingId)= folderTitle
             p.course-playlist-count(id=panelCountId)= `${folder.count} ${folder.count === 1 ? "ressource" : "ressources"}`
             ol.course-playlist-items(aria-labelledby=panelHeadingId)
-              - const currentResource = folder.resources[folder.currentIndex]
-              -
-                const sortedResources = [...folder.resources].sort((a, b) => {
-                  return new Date(b.date) - new Date(a.date)
-                })
+              - const currentResource = folder.items[folder.currentIndex]
+              - const sortedResources = folder.items
 
               each resource in sortedResources
                 - const isCurrent = resource === currentResource

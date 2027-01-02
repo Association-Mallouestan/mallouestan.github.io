@@ -33,6 +33,8 @@ Ils sont lus au premier endroit trouvé :
 
 Un réglage absent prend sa valeur par défaut.
 
+`splitRegex` sépare les chemins dans les noms de feuilles, plages, clés et en-têtes. `ignoreRegex` coupe le nom d'une table avant son suffixe d'unicité (par exemple `metadata folders` devient `metadata`). Les anciens réglages `pathSplitRegex` et `tableNameSplitRegex` restent acceptés comme alias.
+
 ## Suivre les imports
 
 Avec `GOOGLE_SHEETS_DEBUG=true`, chaque étape de l'[import d'un autre Google Sheet](#importer-un-autre-google-sheet) s'affiche. Les autres étapes n'affichent que les avertissements, les erreurs et les fichiers écrits. Le contenu des cellules n'est jamais affiché, sauf dans un avertissement ou une erreur qui le concerne. La CI active cette variable.

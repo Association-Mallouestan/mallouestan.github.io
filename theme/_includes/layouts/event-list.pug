@@ -2,8 +2,9 @@ extends ../base.pug
 
 block content
   -
-    const hasTagPage = typeof tagPage !== "undefined" && Boolean(tagPage);
-    const hasFolderPage = typeof folderPage !== "undefined" && Boolean(folderPage);
+    const hasGroupPage = typeof groupPage !== "undefined" && Boolean(groupPage);
+    const hasTagPage = hasGroupPage && groupPage.key === "tags";
+    const hasFolderPage = hasGroupPage && groupPage.key === "folders";
     const hasEventsPast = typeof eventsPast !== "undefined" && Array.isArray(eventsPast);
     const hasEventsUpcoming = typeof eventsUpcoming !== "undefined" && Array.isArray(eventsUpcoming);
     const hasEvents = typeof events !== "undefined" && Array.isArray(events);
@@ -19,10 +20,8 @@ block content
     let activeEvents = [];
     switch (LISTING_TYPE) {
       case "tag":
-        activeEvents = (tagPage.data && tagPage.data.events) || tagPage.articles || [];
-        break;
       case "folder":
-        activeEvents = (folderPage.data && folderPage.data.events) || folderPage.articles || [];
+        activeEvents = groupPage.items || [];
         break;
       case "past":
         activeEvents = eventsPast;
@@ -63,15 +62,15 @@ block content
         emptyMessage: "Aucune rencontre n'est prévue pour le moment.",
       },
       tag: {
-        title: (hasTagPage && tagPage.title) || "Evenements à venir.",
-        description: "Les prochaines formations et les prochains stages proposés au Mallouestan.",
+        title: (hasTagPage && ((groupPage.metadata && groupPage.metadata.title) || groupPage.name)) || "Evenements à venir.",
+        description: (hasTagPage && groupPage.metadata && groupPage.metadata.description) || "Les prochaines formations et les prochains stages proposés au Mallouestan.",
         linkHref: "/evenements/a-venir/",
         linkLabel: "Toutes les rencontres",
         emptyMessage: "Aucune formation ni aucun stage n'est prévu pour le moment.",
       },
       folder: {
-        title: (hasFolderPage && folderPage.title) || "Dossier de rencontres.",
-        description: (hasFolderPage && folderPage.description) || "Les rencontres regroupées par thématique au Mallouestan.",
+        title: (hasFolderPage && ((groupPage.metadata && groupPage.metadata.title) || groupPage.name)) || "Dossier de rencontres.",
+        description: (hasFolderPage && groupPage.metadata && groupPage.metadata.description) || "Les rencontres regroupées par thématique au Mallouestan.",
         linkHref: "/evenements/a-venir/",
         linkLabel: "Toutes les rencontres",
         emptyMessage: "Aucune rencontre dans ce dossier pour le moment.",
@@ -108,8 +107,8 @@ block content
       return groups;
     }, []);
 
-    const tagHue = hasTagPage && tagPage.metadata && Number.isFinite(tagPage.metadata.hue)
-      ? tagPage.metadata.hue
+    const tagHue = hasGroupPage && groupPage.metadata && Number.isFinite(groupPage.metadata.hue)
+      ? groupPage.metadata.hue
       : undefined;
 
   section.archive-page.shell(

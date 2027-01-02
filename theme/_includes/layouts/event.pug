@@ -5,7 +5,8 @@ block content
   - const formatDate = (value) => new Date(value).toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" })
   - const formatEventDate = (value, time) => `${formatDate(value)}${time ? ` à ${time}` : ""}`
   - const eventDateTime = (value, time) => time ? `${value}T${time}` : value
-  - const tagHue = (typeof tagData !== "undefined" && Array.isArray(tagData)) ? tagData.find((tag) => tag.metadata && Number.isFinite(tag.metadata.hue))?.metadata.hue : undefined
+  - const tagData = (typeof groupData !== "undefined" && groupData.tags) || []
+  - const tagHue = tagData.find((tag) => tag.metadata && Number.isFinite(tag.metadata.hue))?.metadata.hue
   - const coverPicture = locals["cover-picture"]
   - const coverAlt = locals["cover-alt"] || imageAlt || eventTitle
 

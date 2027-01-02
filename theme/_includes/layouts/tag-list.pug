@@ -1,12 +1,12 @@
 extends ../base.pug
 
 block content
-  - const articles = tagPage.articles || []
-  - const tagHue = tagPage.metadata && tagPage.metadata.hue
-  - const tagTitle = (tagPage.metadata && tagPage.metadata.title) || tagPage.name
-  - const tagDescription = (tagPage.metadata && tagPage.metadata.description) || "Ressources associées à ce thème."
+  - const articles = groupPage.items || []
+  - const tagHue = groupPage.metadata && groupPage.metadata.hue
+  - const tagTitle = (groupPage.metadata && groupPage.metadata.title) || groupPage.name
+  - const tagDescription = (groupPage.metadata && groupPage.metadata.description) || "Ressources associées à ce thème."
   - const normalizeUrl = (p) => (p && p.length > 1 ? p.replace(/\/+$/, '') : p || '/')
-  - const currentTagUrl = normalizeUrl(tagPage.url || (typeof page !== 'undefined' && page.url) || '')
+  - const currentTagUrl = normalizeUrl(groupPage.url || (typeof page !== 'undefined' && page.url) || '')
 
   section.archive-page.shell(
     aria-labelledby="tag-page-title"
@@ -24,7 +24,7 @@ block content
           span#tag-filter-themes-label.article-list-filter-label Thèmes
           a.article-filter-chip(href!=helpers.withBase("/ressources/", site.basePath)) Toutes les ressources
           each tag in collections.articlesTags
-            - const isCurrentTag = normalizeUrl(tag.url) === currentTagUrl || tag.name === tagPage.name
+            - const isCurrentTag = normalizeUrl(tag.url) === currentTagUrl || tag.name === groupPage.name
             a.article-filter-chip(
               aria-current=(isCurrentTag ? "page" : undefined)
               href!=helpers.withBase(tag.url, site.basePath)

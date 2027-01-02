@@ -46,9 +46,9 @@ function listValue(value) {
 function setCell(data, header, value, settings, warn) {
   if (isEmpty(header)) throw new Error(`« ${value} » n'a pas de clé ou d'en-tête`);
   if (settings.arrayRegex.test(header)) {
-    setPath(data, header.replace(settings.arrayRegex, "").split("."), listValue(value), warn);
+    setPath(data, header.replace(settings.arrayRegex, "").split(settings.splitRegex), listValue(value), warn);
   } else if (!isEmpty(value)) {
-    setPath(data, header.split("."), value === "null" ? null : value, warn);
+    setPath(data, header.split(settings.splitRegex), value === "null" ? null : value, warn);
   }
 }
 
@@ -56,8 +56,8 @@ function setCell(data, header, value, settings, warn) {
  * Range les lignes enfants dans leur ligne parente.
  * Avec le chemin « title.submenu », la ligne va dans submenu de la ligne qui a ce title.
  */
-function nestItems(items, parents, path, warn) {
-  const [parentKey, ...field] = path.split(".");
+function nestItems(items, parents, path, splitRegex, warn) {
+  const [parentKey, ...field] = path.split(splitRegex);
   const children = new Map();
   const parentOf = new Map();
   items.forEach((item, index) => {
@@ -125,7 +125,10 @@ export function tableData(cells, keyValue, hasHeader, settings, warn) {
   const [header] = special;
   if (!header) return items;
   const values = lines.map((line) => line[headers.indexOf(header)]);
-  if (header.includes(".")) return nestItems(items, values, header.replace(settings.keyRegex, ""), warn);
+  const parentPath = header.replace(settings.keyRegex, "");
+  if (settings.splitRegex.test(parentPath)) {
+    return nestItems(items, values, parentPath, settings.splitRegex, warn);
+  }
 
   const data = {};
   values.forEach((key, index) => {

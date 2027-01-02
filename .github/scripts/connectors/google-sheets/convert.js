@@ -10,8 +10,7 @@ import { isMap, setPath, tableData } from "./tables.js";
  * @param {object} known Données déjà lues.
  * @returns {string[]}
  */
-export function rangePath(name, known) {
-  const words = name.split(/[_.]/).filter(Boolean);
+export function rangePath(name, known, splitRegex = /[._]/) {
   const toCamelCase = (parts) => parts
     .flatMap((part) => part.split("-"))
     .filter(Boolean)
@@ -19,18 +18,22 @@ export function rangePath(name, known) {
       ? `${part[0].toLowerCase()}${part.slice(1)}`
       : `${part[0].toUpperCase()}${part.slice(1)}`)
     .join("");
-  const findKey = (size) => Object.keys(known)
-    .find((key) => key.replaceAll("_", "").toLowerCase() === words.slice(0, size).join("").toLowerCase());
-  for (let size = words.length - 1; size > 0; size -= 1) {
-    const key = findKey(size);
-    if (isMap(known[key])) return [key, ...rangePath(words.slice(size).join("_"), known[key])];
-  }
-  return [findKey(words.length) ?? toCamelCase(words)];
+  const resolve = (words, data) => {
+    const findKey = (size) => Object.keys(data)
+      .find((key) => key.replaceAll("_", "").toLowerCase() === words.slice(0, size).join("").toLowerCase());
+    for (let size = words.length - 1; size > 0; size -= 1) {
+      const key = findKey(size);
+      if (isMap(data[key])) return [key, ...resolve(words.slice(size), data[key])];
+    }
+    return [findKey(words.length) ?? toCamelCase(words)];
+  };
+  return resolve(name.split(splitRegex).filter(Boolean), known);
 }
 
 /** Vrai si une table peut contenir des paires clé/valeur, d'après son nom. */
 const allowsPairs = (name, settings) => settings.rootRegex.test(name) !== settings.parentScoped
   || settings.keyMapRegex.test(name);
+const baseTableName = (title, settings) => title.split(settings.ignoreRegex)[0];
 
 /**
  * Convertit les tables d'un lien pour les mettre à la place de la cellule.
@@ -43,7 +46,7 @@ const allowsPairs = (name, settings) => settings.rootRegex.test(name) !== settin
 export function linkedData(tables, settings, warn) {
   if (tables.length === 1) {
     const [{ name, cells, hasHeader }] = tables;
-    return tableData(cells, allowsPairs(name, settings), hasHeader, settings, warn) ?? "";
+    return tableData(cells, allowsPairs(baseTableName(name, settings), settings), hasHeader, settings, warn) ?? "";
   }
   const [data = "", ...others] = Object.values(convert("lien", tables, { ...settings, fileBy: "file" }, warn));
   if (others.length > 0) warn("le classeur lié contient une liste root : ses autres tables ne sont pas importées, fais un lien vers leur feuille");
@@ -62,15 +65,19 @@ export function linkedData(tables, settings, warn) {
 export function convert(name, tables, settings, warn) {
   const isRoot = (title) => settings.rootRegex.test(title) !== settings.parentScoped;
   const sheetPath = (title) => (isRoot(title) ? [] : title
-    .replace(settings.arrayRegex, "").replace(settings.keyMapRegex, "").split("."));
+    .replace(settings.arrayRegex, "").replace(settings.keyMapRegex, "").split(settings.splitRegex).filter(Boolean));
   // Un parent doit être lu avant ses enfants : root d'abord, puis les noms les plus courts.
-  const order = (table) => (isRoot(table.name) ? 0 : table.name.split(/[_.]/).length);
+  const order = (table) => {
+    const tableName = baseTableName(table.name, settings);
+    return isRoot(tableName) ? 0 : tableName.split(settings.splitRegex).length;
+  };
   const known = { data: {} };
   const outputs = {};
 
   for (const table of tables.toSorted((a, b) => order(a) - order(b))) {
+    const tableName = baseTableName(table.name, settings);
     const warnTable = (message) => warn(`${table.name} : ${message}`);
-    const data = tableData(table.cells, allowsPairs(table.name, settings), table.hasHeader, settings, warnTable);
+    const data = tableData(table.cells, allowsPairs(tableName, settings), table.hasHeader, settings, warnTable);
     if (data === undefined) {
       warnTable("table vide, ignorée");
       continue;
@@ -78,7 +85,7 @@ export function convert(name, tables, settings, warn) {
 
     const parent = sheetPath(table.sheet);
     const siblings = parent.reduce((value, key) => value?.[key], known.data) ?? {};
-    const local = table.named && !isRoot(table.name) ? rangePath(table.name, siblings) : [];
+    const local = table.named && !isRoot(tableName) ? rangePath(tableName, siblings, settings.splitRegex) : [];
     if (settings.arrayRegex.test(table.sheet) && (local.length > 0 || !Array.isArray(data))) {
       throw new Error(`la feuille « ${table.sheet} » doit contenir une seule liste`);
     }
@@ -88,7 +95,7 @@ export function convert(name, tables, settings, warn) {
     // folder extrait comme file ; la réunion des fichiers est l'étape de merge, séparée.
     let output = {
       sheet: [`${name}/${table.sheet}`, ...local],
-      named: [`${name}/${[...parent, ...local].join(".") || table.name}`],
+      named: [`${name}/${[...parent, ...local].join(".") || tableName}`],
     }[settings.fileBy] ?? [name, ...parent, ...local];
     // Une liste à la racine d'un fichier ne peut rien contenir d'autre : la table a son propre fichier, à côté.
     if (output.length > 1 && Array.isArray(outputs[output[0]])) {

@@ -16,6 +16,8 @@ export const defaultSettings = {
   keyMapRegex: /\{\}$/,
   parentScoped: false,
   rootRegex: /^root(_.*)?$/,
+  splitRegex: /[._]/,
+  ignoreRegex: / /,
   format: "yaml",
   extension: "yml",
 };
@@ -43,7 +45,7 @@ function checkSettings(settings) {
       throw new Error(`Réglages Google Sheets : ${key} vaut « ${settings[key]} », valeurs possibles : ${values.join(", ")}`);
     }
   }
-  for (const key of ["arrayRegex", "keyRegex", "keyMapRegex", "rootRegex"]) {
+  for (const key of ["arrayRegex", "keyRegex", "keyMapRegex", "rootRegex", "splitRegex", "ignoreRegex"]) {
     if (!(settings[key] instanceof RegExp)) throw new Error(`Réglages Google Sheets : ${key} doit s'écrire /regex/, sans option après`);
   }
   return settings;
@@ -66,7 +68,21 @@ export async function readSettingsFile() {
  */
 export function settingsByFolder({ folders, ...values }) {
   return (folder) => {
-    const settings = Object.entries({ ...defaultSettings, ...values, ...folders?.[folder] });
+    const folderValues = folders?.[folder] ?? {};
+    const configured = { ...values, ...folderValues };
+    const {
+      pathSplitRegex,
+      tableNameSplitRegex,
+      ...current
+    } = configured;
+    const settings = Object.entries({
+      ...defaultSettings,
+      ...current,
+      splitRegex: folderValues.splitRegex ?? folderValues.pathSplitRegex
+        ?? values.splitRegex ?? values.pathSplitRegex ?? pathSplitRegex ?? defaultSettings.splitRegex,
+      ignoreRegex: folderValues.ignoreRegex ?? folderValues.tableNameSplitRegex
+        ?? values.ignoreRegex ?? values.tableNameSplitRegex ?? tableNameSplitRegex ?? defaultSettings.ignoreRegex,
+    });
     return checkSettings(Object.fromEntries(settings.map(([key, value]) => [key, settingValue(value)])));
   };
 }

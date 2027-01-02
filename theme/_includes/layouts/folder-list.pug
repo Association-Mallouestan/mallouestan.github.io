@@ -1,11 +1,11 @@
 extends ../base.pug
 
 block content
-  - const resources = folderPage.resources || []
-  - const metadataPresent = folderPage.metadata && Object.keys(folderPage.metadata).length > 0
-  - const folderTitle = metadataPresent && folderPage.metadata.title || folderPage.name.replace(/-/g, " ")
-  - const folderDescription = metadataPresent && folderPage.metadata.description || "Les ressources de ce dossier."
-  - const folderHue = metadataPresent && Number.isFinite(folderPage.metadata.hue) ? folderPage.metadata.hue : undefined
+  - const resources = groupPage.items || []
+  - const metadataPresent = groupPage.metadata && Object.keys(groupPage.metadata).length > 0
+  - const folderTitle = metadataPresent && groupPage.metadata.title || groupPage.name.replace(/-/g, " ")
+  - const folderDescription = metadataPresent && groupPage.metadata.description || "Les ressources de ce dossier."
+  - const folderHue = metadataPresent && Number.isFinite(groupPage.metadata.hue) ? groupPage.metadata.hue : undefined
 
   section.archive-page.shell(
     aria-labelledby="folder-page-title"
